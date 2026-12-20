@@ -1,0 +1,2466 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Rùa Biển Chơi Với Tiếng Việt – Lớp 1 (HK1 &amp; HK2)</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+      font-family: 'Nunito', 'Baloo 2', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 42%, #0ea5e9 72%, #0284c7 100%);
+      touch-action: manipulation;
+      user-select: none;
+    }
+    input, textarea, select { user-select: text; }
+
+    /* ===== NỀN BIỂN ĐẢO HOẠT HÌNH 2.5D SIÊU NHẸ ===== */
+    #ocean-bg {
+      position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+    }
+    @keyframes cloudDrift {
+      0% { transform: translateX(-12vw); }
+      100% { transform: translateX(112vw); }
+    }
+    @keyframes waveFloat {
+      0%, 100% { transform: translateX(0) translateY(0); }
+      50% { transform: translateX(-18px) translateY(4px); }
+    }
+    @keyframes sunPulse {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.06) rotate(6deg); }
+    }
+    @keyframes fishSwim {
+      0% { transform: translateX(-10vw) translateY(0); }
+      50% { transform: translateX(52vw) translateY(-10px); }
+      100% { transform: translateX(112vw) translateY(0); }
+    }
+    @keyframes turtleBob {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-7px) rotate(1.5deg); }
+    }
+    @keyframes turtleCelebrate {
+      0% { transform: translateY(0) scale(1) rotate(0deg); }
+      30% { transform: translateY(-22px) scale(1.12) rotate(-12deg); }
+      65% { transform: translateY(-14px) scale(1.1) rotate(14deg); }
+      100% { transform: translateY(0) scale(1) rotate(0deg); }
+    }
+    @keyframes turtleWobble {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      25% { transform: translateX(-7px) rotate(-7deg); }
+      75% { transform: translateX(7px) rotate(7deg); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.86) translateY(8px); opacity: 0; }
+      70% { transform: scale(1.03) translateY(-2px); opacity: 1; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(90vh) rotate(540deg); opacity: 0; }
+    }
+
+    .cloud { position: absolute; opacity: 0.9; animation: cloudDrift linear infinite; }
+    .wave-layer { animation: waveFloat 5s ease-in-out infinite; }
+    .sun-anim { transform-origin: center; animation: sunPulse 4.5s ease-in-out infinite; }
+    .fish-anim { position: absolute; animation: fishSwim linear infinite; }
+    .turtle-idle { animation: turtleBob 3.2s ease-in-out infinite; }
+    .turtle-happy { animation: turtleCelebrate 0.75s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .turtle-sad { animation: turtleWobble 0.45s ease-in-out; }
+    .animate-pop { animation: popIn 0.28s cubic-bezier(0.34, 1.56, 0.64, 1) forwards; }
+    .animate-shake { animation: gentleShake 0.3s ease-in-out; }
+
+    /* ===== NÚT 3D HOẠT HÌNH BO TRÒN ===== */
+    .btn-3d {
+      position: relative; min-height: 44px; cursor: pointer; touch-action: manipulation;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) { transform: translateY(3px) scale(0.97); }
+    .btn-3d:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-cyan {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-bottom: 4px solid #075985; color: #fff;
+      box-shadow: 0 5px 12px rgba(2, 132, 199, 0.3);
+    }
+    .btn-emerald {
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      border-bottom: 4px solid #065f46; color: #fff;
+      box-shadow: 0 5px 12px rgba(5, 150, 105, 0.3);
+    }
+    .btn-amber {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border-bottom: 4px solid #b45309; color: #451a03;
+      box-shadow: 0 5px 12px rgba(245, 158, 11, 0.3);
+    }
+    .btn-coral {
+      background: linear-gradient(180deg, #fb7185 0%, #e11d48 100%);
+      border-bottom: 4px solid #9f1239; color: #fff;
+      box-shadow: 0 5px 12px rgba(225, 29, 72, 0.3);
+    }
+    .btn-purple {
+      background: linear-gradient(180deg, #a78bfa 0%, #7c3aed 100%);
+      border-bottom: 4px solid #5b21b6; color: #fff;
+      box-shadow: 0 5px 12px rgba(124, 58, 237, 0.3);
+    }
+    .btn-white {
+      background: linear-gradient(180deg, #ffffff 0%, #f0f9ff 100%);
+      border: 2px solid #bae6fd; border-bottom: 4px solid #7dd3fc; color: #0c4a6e;
+      box-shadow: 0 4px 10px rgba(12, 74, 110, 0.14);
+    }
+
+    .ocean-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 3px solid #ffffff;
+      box-shadow: 0 12px 28px rgba(12, 74, 110, 0.22), inset 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    .ans-correct {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%) !important;
+      border-color: #86efac !important; border-bottom-color: #166534 !important; color: #fff !important;
+    }
+    .ans-wrong {
+      background: linear-gradient(180deg, #fda4af 0%, #e11d48 100%) !important;
+      border-color: #fecdd3 !important; border-bottom-color: #9f1239 !important; color: #fff !important;
+    }
+    .ans-selected {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%) !important;
+      border-color: #fef08a !important; border-bottom-color: #b45309 !important; color: #451a03 !important;
+    }
+
+    /* ===== DRAG-TO-REORDER CHIPS (POINTER EVENTS) ===== */
+    .reorder-chip {
+      touch-action: none !important;
+      user-select: none !important;
+      -webkit-user-select: none !important;
+      cursor: grab;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .reorder-chip:active { cursor: grabbing; }
+    .reorder-placeholder {
+      border: 2.5px dashed #f59e0b !important;
+      background: rgba(254, 243, 199, 0.55) !important;
+      color: transparent !important;
+      box-shadow: none !important;
+      pointer-events: none;
+    }
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.08) rotate(2deg);
+      box-shadow: 0 16px 32px rgba(180, 83, 9, 0.38) !important;
+      opacity: 0.96;
+      will-change: left, top;
+    }
+
+    .nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .nice-scroll::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.45); border-radius: 9999px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-box, #certificate-box * { visibility: visible; }
+      #certificate-box {
+        position: fixed; inset: 20px; margin: auto;
+        border: 6px double #f59e0b !important; background: #fffbeb !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- NỀN BIỂN ĐẢO NHIỆT ĐỚI SVG + CSS -->
+  <div id="ocean-bg">
+    <!-- Mặt trời cười -->
+    <svg class="sun-anim" style="position:absolute;top:14px;right:22px;width:78px;height:78px;" viewBox="0 0 100 100">
+      <g stroke="#fde047" stroke-width="5" stroke-linecap="round">
+        <line x1="50" y1="6" x2="50" y2="18"/><line x1="50" y1="82" x2="50" y2="94"/>
+        <line x1="6" y1="50" x2="18" y2="50"/><line x1="82" y1="50" x2="94" y2="50"/>
+        <line x1="19" y1="19" x2="27" y2="27"/><line x1="73" y1="73" x2="81" y2="81"/>
+        <line x1="81" y1="19" x2="73" y2="27"/><line x1="27" y1="73" x2="19" y2="81"/>
+      </g>
+      <circle cx="50" cy="50" r="26" fill="#facc15" stroke="#fef08a" stroke-width="4"/>
+      <circle cx="42" cy="46" r="2.8" fill="#78350f"/><circle cx="58" cy="46" r="2.8" fill="#78350f"/>
+      <path d="M42 56 Q50 63 58 56" stroke="#78350f" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    </svg>
+
+    <!-- Mây trôi -->
+    <svg class="cloud" style="top:18px;width:110px;animation-duration:36s;animation-delay:-6s;" viewBox="0 0 120 60">
+      <path d="M25 48 H95 A16 16 0 0 0 95 18 A22 22 0 0 0 54 12 A18 18 0 0 0 25 48 Z" fill="#ffffff"/>
+    </svg>
+    <svg class="cloud" style="top:64px;width:86px;animation-duration:46s;animation-delay:-22s;" viewBox="0 0 120 60">
+      <path d="M25 48 H95 A16 16 0 0 0 95 18 A22 22 0 0 0 54 12 A18 18 0 0 0 25 48 Z" fill="#ffffff"/>
+    </svg>
+
+    <!-- Đảo dừa góc phải dưới -->
+    <svg style="position:absolute;bottom:48px;right:-16px;width:180px;height:140px;opacity:0.9;" viewBox="0 0 200 150">
+      <ellipse cx="120" cy="135" rx="85" ry="26" fill="#fde68a"/>
+      <path d="M126 126 Q134 86 116 48" stroke="#92400e" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <path d="M116 48 Q84 36 68 58 Q96 52 116 48 Z" fill="#16a34a"/>
+      <path d="M116 48 Q148 30 172 48 Q144 50 116 48 Z" fill="#22c55e"/>
+      <path d="M116 48 Q128 18 152 24 Q134 38 116 48 Z" fill="#15803d"/>
+      <path d="M116 48 Q92 20 74 30 Q98 38 116 48 Z" fill="#22c55e"/>
+    </svg>
+
+    <!-- Cá nhỏ bơi -->
+    <div class="fish-anim text-2xl" style="bottom:86px;animation-duration:22s;animation-delay:-4s;">🐠</div>
+    <div class="fish-anim text-xl" style="bottom:130px;animation-duration:28s;animation-delay:-15s;">🐟</div>
+
+    <!-- Sóng biển & đáy cát san hô -->
+    <svg class="wave-layer" style="position:absolute;bottom:0;left:-20px;width:calc(100% + 40px);height:110px;" preserveAspectRatio="none" viewBox="0 0 1200 120">
+      <path d="M0,44 C200,88 400,8 600,48 C800,88 1000,12 1200,48 L1200,120 L0,120 Z" fill="#0284c7" opacity="0.65"/>
+      <path d="M0,68 C250,32 480,104 740,66 C960,34 1080,82 1200,64 L1200,120 L0,120 Z" fill="#0369a1" opacity="0.85"/>
+    </svg>
+  </div>
+
+  <!-- CONFETTI CONTAINER -->
+  <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-50 overflow-hidden"></div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div class="relative z-10 w-full h-[100dvh] flex flex-col">
+    <!-- TOP HUD -->
+    <header class="w-full px-2.5 py-2 sm:px-4 flex items-center justify-between gap-1.5 shrink-0">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <button id="btn-home" onclick="goHome()" class="hidden btn-3d btn-white rounded-2xl px-3 py-1.5 font-black text-xs sm:text-sm flex items-center gap-1">
+          <span>🗺️</span><span class="hidden sm:inline">Bản Đồ</span>
+        </button>
+        <button onclick="openNameModal()" class="btn-3d bg-white/95 px-2.5 py-1.5 rounded-2xl border-2 border-white shadow-md flex items-center gap-1.5 text-left min-w-0" title="Đổi tên bé">
+          <span class="text-xl shrink-0">🐢</span>
+          <div class="leading-tight truncate">
+            <div id="hud-child-name" class="font-black text-sky-900 text-xs sm:text-sm truncate">Bé Yêu</div>
+            <div class="text-[10px] font-bold text-sky-600">Tiếng Việt Lớp 1</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- Thanh tiến độ khi đang chơi -->
+      <div id="hud-progress-wrap" class="hidden flex-1 max-w-xs mx-1">
+        <div class="flex justify-between text-[11px] font-black text-white drop-shadow mb-0.5 px-1">
+          <span id="hud-stage-name" class="truncate">Đảo 1</span>
+          <span id="hud-q-counter">1/10</span>
+        </div>
+        <div class="w-full h-3 bg-sky-950/35 rounded-full p-0.5 border border-white/60">
+          <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-amber-300 to-emerald-400 rounded-full transition-all duration-300" style="width:10%"></div>
+        </div>
+      </div>
+
+      <!-- Nút bên phải -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <div class="bg-white/95 border-2 border-amber-300 rounded-2xl px-2.5 py-1 flex items-center gap-1 shadow-sm" title="Sao Vàng mua phụ kiện">
+          <span class="text-sm sm:text-base">⭐</span>
+          <span id="hud-stars" class="font-black text-amber-600 text-xs sm:text-sm">0</span>
+        </div>
+        <button onclick="openVoiceModal()" class="btn-3d btn-coral rounded-2xl px-2.5 py-1.5 font-black text-xs sm:text-sm flex items-center gap-1" title="Cài đặt Giọng Cô Giáo Nữ">
+          <span>🎙️</span><span class="hidden sm:inline">Giọng Cô</span>
+        </button>
+        <button onclick="openShop()" class="btn-3d btn-amber rounded-2xl px-2.5 py-1.5 font-black text-xs sm:text-sm flex items-center gap-1" title="Tủ Đồ Bé Rùa Biển">
+          <span>👕</span><span class="hidden md:inline">Tủ Đồ</span>
+        </button>
+        <button id="btn-mute" onclick="toggleMute()" class="btn-3d btn-white rounded-2xl px-2.5 py-1.5 text-sm leading-none" title="Bật / Tắt âm thanh">
+          🔊
+        </button>
+        <button onclick="openSettings()" class="btn-3d btn-white rounded-2xl px-2.5 py-1.5 text-sm leading-none" title="Góc Phụ Huynh">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- BÉ RÙA BIỂN 2.5D & BONG BÓNG LỜI NÓI -->
+    <div id="turtle-bar" class="w-full flex items-center justify-center gap-2.5 px-3 py-0.5 shrink-0">
+      <button id="turtle-mascot-btn" onclick="tapTurtle()" class="relative cursor-pointer focus:outline-none turtle-idle" title="Chạm vào Bé Rùa Biển nhé!">
+        <svg id="turtle-svg" class="w-20 h-16 sm:w-24 sm:h-20 drop-shadow-md" viewBox="0 0 140 110">
+          <!-- Khăn choàng siêu nhân (phụ kiện) -->
+          <path id="acc-cape" class="hidden" d="M36 52 Q10 66 6 88 Q30 82 54 74 Z" fill="#ef4444" stroke="#991b1b" stroke-width="2"/>
+          <!-- Vây sau -->
+          <ellipse cx="32" cy="74" rx="14" ry="8" fill="#4ade80" stroke="#15803d" stroke-width="2.5" transform="rotate(-18 32 74)"/>
+          <!-- Mai rùa -->
+          <ellipse cx="62" cy="64" rx="34" ry="24" fill="#059669" stroke="#065f46" stroke-width="3"/>
+          <path d="M30 68 Q62 82 94 68" stroke="#fde68a" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <polygon points="62,43 75,51 75,63 62,70 49,63 49,51" fill="#34d399" stroke="#065f46" stroke-width="2"/>
+          <!-- Sao biển lấp lánh trên mai (phụ kiện) -->
+          <text id="acc-starfish" class="hidden" x="52" y="64" font-size="20">🌟</text>
+          <!-- Vây trước -->
+          <ellipse cx="82" cy="80" rx="15" ry="8" fill="#4ade80" stroke="#15803d" stroke-width="2.5" transform="rotate(20 82 80)"/>
+          <!-- Đầu rùa -->
+          <circle cx="106" cy="54" r="20" fill="#4ade80" stroke="#15803d" stroke-width="3"/>
+          <!-- Má hồng -->
+          <ellipse cx="100" cy="61" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.8"/>
+          <ellipse cx="118" cy="60" rx="4" ry="2.4" fill="#fda4af" opacity="0.8"/>
+          <!-- Mắt -->
+          <circle cx="102" cy="50" r="5" fill="#fff"/><circle cx="103.5" cy="50" r="2.8" fill="#0f172a"/><circle cx="104.5" cy="48.8" r="1" fill="#fff"/>
+          <circle cx="116" cy="50" r="5" fill="#fff"/><circle cx="117.5" cy="50" r="2.8" fill="#0f172a"/><circle cx="118.5" cy="48.8" r="1" fill="#fff"/>
+          <!-- Miệng cười -->
+          <path d="M104 61 Q110 67 116 61" stroke="#065f46" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+          <!-- Phụ kiện Kính lặn -->
+          <g id="acc-goggles" class="hidden">
+            <rect x="94" y="43" width="14" height="12" rx="4" fill="#38bdf8" fill-opacity="0.65" stroke="#fb7185" stroke-width="2.5"/>
+            <rect x="110" y="43" width="14" height="12" rx="4" fill="#38bdf8" fill-opacity="0.65" stroke="#fb7185" stroke-width="2.5"/>
+            <line x1="108" y1="49" x2="110" y2="49" stroke="#fb7185" stroke-width="2.5"/>
+          </g>
+          <!-- Phụ kiện Vương miện vàng -->
+          <g id="acc-crown" class="hidden" transform="translate(94, 22)">
+            <polygon points="2,14 4,2 10,9 15,0 20,9 26,2 28,14" fill="#facc15" stroke="#b45309" stroke-width="2"/>
+            <circle cx="15" cy="9" r="2.2" fill="#e11d48"/>
+          </g>
+          <!-- Phụ kiện Nơ hồng -->
+          <g id="acc-bow" class="hidden" transform="translate(92, 28) rotate(-14)">
+            <polygon points="0,8 10,2 10,14" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+            <polygon points="22,8 12,2 12,14" fill="#f472b6" stroke="#be185d" stroke-width="1.5"/>
+            <circle cx="11" cy="8" r="3.2" fill="#ec4899"/>
+          </g>
+          <!-- Phụ kiện Mũ hải tặc -->
+          <g id="acc-pirate" class="hidden" transform="translate(88, 20)">
+            <path d="M2 16 Q18 -2 36 16 Z" fill="#1e293b" stroke="#0f172a" stroke-width="2"/>
+            <rect x="0" y="13" width="38" height="4" rx="2" fill="#e11d48"/>
+            <circle cx="19" cy="9" r="3" fill="#fff"/>
+          </g>
+        </svg>
+      </button>
+      <div id="turtle-speech" class="animate-pop bg-white/95 border-2 border-sky-300 text-sky-900 font-extrabold text-xs sm:text-sm px-3.5 py-2 rounded-2xl shadow-md max-w-md leading-snug">
+        Chào bé! Cùng Rùa Biển chinh phục Tiếng Việt lớp 1 nhé! 🐢
+      </div>
+    </div>
+
+    <!-- NỘI DUNG CHÍNH -->
+    <main class="flex-1 w-full overflow-hidden flex flex-col items-center justify-start px-2.5 pb-2.5 sm:px-4 sm:pb-4">
+
+      <!-- 1. MÀN HÌNH BẢN ĐỒ 4 TAB -->
+      <section id="screen-map" class="w-full max-w-5xl h-full flex flex-col gap-2">
+        <div class="bg-white/92 p-1.5 rounded-3xl border-2 border-white shadow-lg flex flex-wrap justify-center gap-1.5 shrink-0">
+          <button id="tab-hk1" onclick="switchTab('hk1')" class="btn-3d btn-cyan flex-1 min-w-[140px] rounded-2xl py-2 px-2.5 font-black text-xs sm:text-sm">
+            📘 Học Kỳ 1 (Đảo 1–6)
+          </button>
+          <button id="tab-hk2" onclick="switchTab('hk2')" class="btn-3d btn-white flex-1 min-w-[140px] rounded-2xl py-2 px-2.5 font-black text-xs sm:text-sm">
+            📗 Học Kỳ 2 (Đảo 7–12)
+          </button>
+          <button id="tab-sentences" onclick="switchTab('sentences')" class="btn-3d btn-white flex-1 min-w-[155px] rounded-2xl py-2 px-2.5 font-black text-xs sm:text-sm flex items-center justify-center gap-1">
+            <span>⭐ Luyện Câu &amp; Tranh</span>
+            <span class="bg-rose-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">Trọng tâm</span>
+          </button>
+          <button id="tab-exam" onclick="switchTab('exam')" class="btn-3d btn-white flex-1 min-w-[140px] rounded-2xl py-2 px-2.5 font-black text-xs sm:text-sm">
+            🏆 Thi Thử &amp; Tủ Đồ
+          </button>
+        </div>
+
+        <div id="island-grid" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 p-1"></div>
+      </section>
+
+      <!-- 2. MÀN HÌNH CHƠI GAME -->
+      <section id="screen-play" class="hidden w-full max-w-3xl h-full flex flex-col">
+        <div id="game-card" class="ocean-card rounded-3xl p-3.5 sm:p-5 flex flex-col gap-3 overflow-y-auto nice-scroll max-h-full">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="q-badge" class="bg-sky-100 text-sky-800 font-black text-xs sm:text-sm px-3 py-1 rounded-full border border-sky-200">
+              Tiếng Việt Lớp 1
+            </span>
+            <div class="flex items-center gap-1.5">
+              <span id="streak-badge" class="hidden bg-amber-100 text-amber-700 font-black text-xs px-2.5 py-1 rounded-full border border-amber-300">
+                🔥 x2
+              </span>
+              <button id="btn-speak" onclick="speakCurrentQuestion()" class="btn-3d btn-cyan rounded-2xl px-3.5 py-1.5 font-extrabold text-xs sm:text-sm flex items-center gap-1.5">
+                <span>🔊</span><span id="btn-speak-label">Nghe đề bài</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="q-body" class="flex flex-col gap-3"></div>
+
+          <!-- Thanh phản hồi -->
+          <div id="feedback-bar" class="hidden rounded-2xl p-3 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-2.5 border-2">
+            <div class="flex items-center gap-2.5 text-center sm:text-left">
+              <span id="fb-icon" class="text-3xl shrink-0">🌟</span>
+              <div>
+                <div id="fb-title" class="font-black text-sm sm:text-base">Giỏi quá!</div>
+                <div id="fb-desc" class="font-bold text-xs sm:text-sm opacity-95"></div>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
+              <button id="btn-reveal-answer" onclick="revealCurrentAnswer()" class="hidden btn-3d btn-amber rounded-2xl px-3.5 py-2 font-black text-xs sm:text-sm whitespace-nowrap">
+                👁️ Xem đáp án
+              </button>
+              <button id="btn-speak-answer" onclick="speakCurrentAnswer()" class="hidden btn-3d btn-cyan rounded-2xl px-3.5 py-2 font-black text-xs sm:text-sm whitespace-nowrap">
+                🔊 Nghe lại câu đúng
+              </button>
+              <button id="btn-next-q" onclick="nextQuestion()" class="btn-3d btn-emerald rounded-2xl px-5 py-2 font-black text-sm sm:text-base whitespace-nowrap">
+                Tiếp theo ➔
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. MÀN HÌNH KẾT QUẢ & BẰNG KHEN -->
+      <section id="screen-result" class="hidden w-full max-w-xl max-h-full overflow-y-auto nice-scroll">
+        <div class="ocean-card rounded-3xl p-5 text-center flex flex-col items-center gap-3 animate-pop">
+          <div class="text-5xl">🏆</div>
+          <div>
+            <h2 id="res-title" class="text-xl sm:text-2xl font-black text-sky-900">Hoàn Thành Xuất Sắc!</h2>
+            <p id="res-subtitle" class="text-sky-700 font-bold text-xs sm:text-sm mt-0.5"></p>
+          </div>
+          <div id="res-stars" class="flex items-center justify-center gap-2 text-4xl"></div>
+
+          <div id="certificate-box" class="hidden w-full bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-4 border-amber-400 rounded-2xl p-4 text-center shadow-inner">
+            <div class="text-[11px] font-black tracking-widest text-amber-600 uppercase">🐢 Bằng Khen Bé Giỏi Tiếng Việt 🐢</div>
+            <div class="text-xs font-bold text-amber-800 mt-1">Tặng bé:</div>
+            <div id="cert-child-name" class="text-xl font-black text-sky-900">Bé Yêu</div>
+            <div id="cert-exam-name" class="text-sm font-black text-amber-900 mt-0.5">Đề Thi Cuối Học Kỳ 1</div>
+            <div id="cert-score" class="text-3xl font-black text-rose-600 my-1">10 / 10 điểm</div>
+            <div id="cert-remark" class="text-xs font-bold text-amber-800"></div>
+            <div id="cert-date" class="text-[10px] font-bold text-amber-600 mt-1"></div>
+          </div>
+
+          <div id="exam-breakdown" class="hidden w-full text-left bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-xs space-y-1"></div>
+
+          <div class="bg-amber-50 border-2 border-amber-300 rounded-2xl px-4 py-2 flex items-center gap-2 font-black text-amber-900 text-sm">
+            <span>Phần thưởng:</span>
+            <span class="text-amber-600">+<span id="res-earned-stars">15</span> ⭐ Sao Vàng</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
+            <button id="btn-print-cert" onclick="window.print()" class="hidden btn-3d btn-purple rounded-2xl py-2.5 px-4 font-black text-xs sm:text-sm">
+              🖨️ In Bằng Khen
+            </button>
+            <button onclick="replayCurrent()" class="flex-1 min-w-[120px] btn-3d btn-amber rounded-2xl py-2.5 px-4 font-black text-sm">
+              🔄 Chơi lại
+            </button>
+            <button onclick="goHome()" class="flex-1 min-w-[120px] btn-3d btn-emerald rounded-2xl py-2.5 px-4 font-black text-sm">
+              🗺️ Về Bản Đồ
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: CHỌN SỐ CÂU & CẤP ĐỘ TRƯỚC KHI VÀO ĐẢO -->
+  <div id="modal-launch" class="hidden fixed inset-0 z-50 bg-sky-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="ocean-card rounded-3xl w-full max-w-md p-5 animate-pop flex flex-col gap-3">
+      <div class="flex items-start justify-between gap-2">
+        <div>
+          <div id="launch-icon" class="text-3xl mb-1">🏝️</div>
+          <h3 id="launch-title" class="text-lg sm:text-xl font-black text-sky-900">Đảo 1</h3>
+          <p id="launch-sub" class="text-xs font-bold text-sky-600"></p>
+        </div>
+        <button onclick="closeModal('modal-launch')" class="btn-3d btn-white rounded-xl px-3 py-1 font-black">✕</button>
+      </div>
+
+      <div id="launch-pic-modes" class="hidden flex flex-col gap-2">
+        <div class="text-xs font-black text-sky-800 uppercase">Chọn cấp độ luyện Nhìn Hình Đặt Câu:</div>
+        <button onclick="selectPicMode(1)" id="pm-1" class="btn-3d btn-cyan rounded-2xl p-3 text-left">
+          <div class="font-black text-sm">⭐ Cấp 1: Chọn Câu Đúng Tranh</div>
+          <div class="text-[11px] opacity-90 font-bold">Quan sát tranh + gợi ý Ai? Làm gì? Ở đâu? rồi chọn câu đúng.</div>
+        </button>
+        <button onclick="selectPicMode(2)" id="pm-2" class="btn-3d btn-white rounded-2xl p-3 text-left">
+          <div class="font-black text-sm">⭐⭐ Cấp 2: Lắp Khung Câu 3 Mảnh</div>
+          <div class="text-[11px] opacity-80 font-bold">Ghép 3 mảnh: [AI?] + [LÀM GÌ?] + [Ở ĐÂU / VỚI AI?]</div>
+        </button>
+        <button onclick="selectPicMode(3)" id="pm-3" class="btn-3d btn-white rounded-2xl p-3 text-left">
+          <div class="font-black text-sm">⭐⭐⭐ Cấp 3: Bé Tự Đặt Câu (Gõ / Nói 🎤)</div>
+          <div class="text-[11px] opacity-80 font-bold">Bé tự viết hoặc đọc câu, chấm 3 tiêu chí + xem câu mẫu hay!</div>
+        </button>
+      </div>
+
+      <div>
+        <div class="text-xs font-black text-sky-800 uppercase mb-1.5">Số lượng câu mỗi lượt chơi:</div>
+        <div class="grid grid-cols-3 gap-2">
+          <button onclick="selectCount(5)" id="cnt-5" class="btn-3d btn-cyan rounded-2xl py-2 font-black text-xs sm:text-sm">5 câu</button>
+          <button onclick="selectCount(10)" id="cnt-10" class="btn-3d btn-white rounded-2xl py-2 font-black text-xs sm:text-sm">10 câu</button>
+          <button onclick="selectCount(999)" id="cnt-999" class="btn-3d btn-white rounded-2xl py-2 font-black text-xs sm:text-sm">Tất cả</button>
+        </div>
+        <div id="launch-mastery" class="text-[11px] font-bold text-emerald-700 mt-1.5 text-center"></div>
+      </div>
+
+      <button onclick="confirmLaunchIsland()" class="btn-3d btn-emerald rounded-2xl py-3 font-black text-base mt-1">
+        🚀 Bắt Đầu Chơi Ngay!
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL: CÀI ĐẶT GIỌNG CÔ GIÁO NỮ TỰ NHIÊN -->
+  <div id="modal-voice" class="hidden fixed inset-0 z-50 bg-sky-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="ocean-card rounded-3xl w-full max-w-md max-h-[88dvh] overflow-y-auto nice-scroll p-5 animate-pop flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-lg sm:text-xl font-black text-sky-900">🎙️ Giọng Cô Giáo Nữ</h3>
+          <p class="text-xs font-bold text-sky-600">Chặn hoàn toàn giọng nam &amp; giọng robot!</p>
+        </div>
+        <button onclick="closeModal('modal-voice')" class="btn-3d btn-white rounded-xl px-3 py-1 font-black">✕</button>
+      </div>
+
+      <div class="space-y-2 text-xs sm:text-sm">
+        <label class="block font-black text-sky-900">Chọn chế độ giọng đọc:</label>
+        <select id="voice-mode-select" onchange="onVoiceModeChange()" class="w-full rounded-2xl border-2 border-sky-300 px-3 py-2.5 font-extrabold text-sky-900 bg-white">
+          <option value="online_hd">🌸 Giọng Nữ Tự Nhiên HD (Mặc định – Online)</option>
+          <option value="edge_female">💐 Cô Hoài My Natural (Trình duyệt Edge / iOS)</option>
+          <option value="fpt_south">🌺 Cô Lan Nhi / Mỹ An – Miền Nam 100% (FPT.AI Key)</option>
+          <option value="gemini_tts">✨ Giọng Nữ Gemini TTS (Gemini API Key)</option>
+        </select>
+
+        <div id="voice-fpt-wrap" class="hidden bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-amber-900 text-xs">Dán FPT.AI API Key (miễn phí tại fpt.ai) để nghe giọng Cô giáo Miền Nam chuẩn 100%:</div>
+          <input id="input-fpt-key" type="password" placeholder="Nhập FPT.AI API Key..." class="w-full rounded-xl border-2 border-amber-300 px-3 py-2 text-xs font-bold bg-white"/>
+          <select id="input-fpt-voice" class="w-full rounded-xl border-2 border-amber-300 px-3 py-2 text-xs font-bold bg-white">
+            <option value="lannhi">Cô Lan Nhi (Nữ Miền Nam dịu dàng)</option>
+            <option value="myan">Cô Mỹ An (Nữ Miền Nam trong trẻo)</option>
+          </select>
+        </div>
+
+        <div id="voice-gemini-wrap" class="hidden bg-purple-50 border-2 border-purple-200 rounded-2xl p-3 space-y-2">
+          <div class="font-extrabold text-purple-900 text-xs">Dán Gemini API Key để phát giọng nữ AI siêu truyền cảm:</div>
+          <input id="input-gemini-key" type="password" placeholder="Nhập Gemini API Key..." class="w-full rounded-xl border-2 border-purple-300 px-3 py-2 text-xs font-bold bg-white"/>
+        </div>
+
+        <div class="flex items-center justify-between bg-sky-50 border-2 border-sky-200 rounded-2xl p-3">
+          <div>
+            <div class="font-black text-sky-900">🐢 Chế độ Đọc Chậm</div>
+            <div class="text-[11px] font-bold text-sky-600">Đọc chậm rãi rõ từng tiếng cho bé lớp 1</div>
+          </div>
+          <button id="btn-slow-toggle" onclick="toggleSlowRead()" class="btn-3d btn-white rounded-xl px-4 py-1.5 font-black text-xs">Tắt</button>
+        </div>
+      </div>
+
+      <div class="flex gap-2">
+        <button onclick="saveVoiceSettingsAndTest()" class="flex-1 btn-3d btn-cyan rounded-2xl py-2.5 font-black text-sm">
+          🔊 Lưu &amp; Nghe thử
+        </button>
+        <button onclick="closeModal('modal-voice')" class="btn-3d btn-emerald rounded-2xl px-4 py-2.5 font-black text-sm">
+          Xong
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TỦ ĐỒ BÉ RÙA BIỂN -->
+  <div id="modal-shop" class="hidden fixed inset-0 z-50 bg-sky-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="ocean-card rounded-3xl w-full max-w-lg max-h-[85dvh] flex flex-col p-5 animate-pop">
+      <div class="flex items-center justify-between mb-3">
+        <div>
+          <h3 class="text-xl font-black text-sky-900">👕 Tủ Đồ Bé Rùa Biển</h3>
+          <p class="text-xs font-bold text-sky-600">Dùng Sao Vàng ⭐ để mua &amp; mặc trực tiếp lên Bé Rùa!</p>
+        </div>
+        <button onclick="closeModal('modal-shop')" class="btn-3d btn-white rounded-xl px-3 py-1 font-black">✕</button>
+      </div>
+      <div id="shop-grid" class="flex-1 overflow-y-auto nice-scroll grid grid-cols-2 gap-2.5 p-1"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: ĐỔI TÊN BÉ -->
+  <div id="modal-name" class="hidden fixed inset-0 z-50 bg-sky-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="ocean-card rounded-3xl w-full max-w-sm p-5 animate-pop flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-black text-sky-900">🐢 Tên Của Bé</h3>
+        <button onclick="closeModal('modal-name')" class="btn-3d btn-white rounded-xl px-3 py-1 font-black">✕</button>
+      </div>
+      <p class="text-xs font-bold text-sky-700">Nhập tên của bé để in lên Bằng Khen nhé!</p>
+      <input id="input-child-name" type="text" maxlength="24" placeholder="Ví dụ: Bé Minh Anh" class="w-full rounded-2xl border-2 border-sky-300 px-4 py-2.5 font-black text-sky-900 text-base focus:outline-none focus:border-sky-500" />
+      <button onclick="saveChildName()" class="btn-3d btn-emerald rounded-2xl py-2.5 font-black text-sm">💾 Lưu Tên Bé</button>
+    </div>
+  </div>
+
+  <!-- MODAL: GÓC PHỤ HUYNH -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-sky-950/60 backdrop-blur-sm flex items-center justify-center p-3">
+    <div class="ocean-card rounded-3xl w-full max-w-md p-5 animate-pop flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-sky-900">⚙️ Góc Phụ Huynh</h3>
+        <button onclick="closeModal('modal-settings')" class="btn-3d btn-white rounded-xl px-3 py-1 font-black">✕</button>
+      </div>
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-xs sm:text-sm font-bold text-sky-800 space-y-1">
+        <div>📚 <b>Chương trình:</b> Tiếng Việt Lớp 1 – Kết nối tri thức (HK1 &amp; HK2).</div>
+        <div>⭐ <b>Sao Vàng hiện có:</b> <span id="stat-stars">0</span></div>
+        <div>✅ <b>Câu đã thành thạo:</b> <span id="stat-mastered">0</span> câu</div>
+        <div>🏆 <b>Điểm Thi Thử cao nhất:</b> HK1: <span id="stat-ex1">-</span> • HK2: <span id="stat-ex2">-</span></div>
+      </div>
+
+      <div id="reset-confirm-box" class="hidden bg-rose-50 border-2 border-rose-300 rounded-2xl p-3 text-center">
+        <p class="text-xs font-extrabold text-rose-800 mb-2">Xóa toàn bộ tiến độ và chơi lại từ đầu?</p>
+        <div class="flex gap-2 justify-center">
+          <button onclick="confirmResetProgress()" class="btn-3d btn-coral rounded-xl px-4 py-1.5 text-xs font-black">Đồng ý xóa</button>
+          <button onclick="document.getElementById('reset-confirm-box').classList.add('hidden')" class="btn-3d btn-white rounded-xl px-4 py-1.5 text-xs font-black">Hủy</button>
+        </div>
+      </div>
+
+      <button onclick="document.getElementById('reset-confirm-box').classList.remove('hidden')" class="btn-3d btn-white rounded-2xl py-2.5 px-4 font-extrabold text-rose-600 text-sm">
+        🗑️ Đặt lại tiến độ học tập
+      </button>
+    </div>
+  </div>
+
+  <!-- AUDIO SINGLETON CHO GIỌNG NỮ NEURAL HD -->
+  <audio id="tts-audio" preload="auto" referrerpolicy="no-referrer"></audio>
+
+  <script>
+    /* =========================================================================
+       1. LƯU TRỮ TRẠNG THÁI (LOCALSTORAGE)
+       ========================================================================= */
+    const STORAGE_KEY = 'rua_bien_tieng_viet_v4';
+    const defaultSave = {
+      childName: 'Bé Yêu',
+      goldStars: 25,
+      islandStars: {},
+      mastered: {},
+      unlockedItems: [],
+      equippedItems: [],
+      bestExams: { 1: null, 2: null },
+      muted: false,
+      slowRead: false,
+      voiceMode: 'online_hd',
+      fptKey: '',
+      fptVoice: 'lannhi',
+      geminiKey: ''
+    };
+
+    let saveData = loadSave();
+    function loadSave() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultSave));
+        const p = JSON.parse(raw);
+        return {
+          ...defaultSave, ...p,
+          islandStars: { ...(p.islandStars || {}) },
+          mastered: { ...(p.mastered || {}) },
+          bestExams: { 1: null, 2: null, ...(p.bestExams || {}) }
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultSave));
+      }
+    }
+    function persistSave() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(saveData)); } catch (e) {}
+      updateHUD();
+      syncTurtleAccessories();
+    }
+
+    /* =========================================================================
+       2. ÂM THANH HIỆU ỨNG (WEB AUDIO API)
+       ========================================================================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+
+    function playTone(freq, duration, type = 'sine', vol = 0.13, delay = 0) {
+      if (saveData.muted) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        const now = ctx.currentTime + delay;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); osc.stop(now + duration + 0.02);
+      } catch (e) {}
+    }
+
+    const SFX = {
+      pop: () => playTone(580, 0.07, 'sine', 0.12),
+      swap: () => playTone(720, 0.06, 'triangle', 0.11),
+      correct: () => {
+        playTone(523.25, 0.12, 'triangle', 0.14, 0);
+        playTone(659.25, 0.12, 'triangle', 0.14, 0.08);
+        playTone(783.99, 0.22, 'triangle', 0.15, 0.16);
+      },
+      wrong: () => {
+        playTone(260, 0.14, 'sine', 0.11, 0);
+        playTone(210, 0.18, 'sine', 0.11, 0.11);
+      },
+      win: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.15, i * 0.1));
+      }
+    };
+
+    /* =========================================================================
+       3. BỘ MÁY GIỌNG CÔ GIÁO NỮ TỰ NHIÊN ĐA TẦNG (NaturalFemaleVoiceEngine)
+       ========================================================================= */
+    const NaturalFemaleVoiceEngine = {
+      audioEl: null,
+      unlocked: false,
+      queue: [],
+      speakingId: 0,
+      maleBlacklist: ['microsoft an', 'namminh', 'nam minh', 'david', 'mark', 'george', 'male', 'guy', 'daniel', 'alex'],
+
+      init() {
+        this.audioEl = document.getElementById('tts-audio');
+        const unlock = () => {
+          if (this.unlocked) return;
+          this.unlocked = true;
+          getAudioCtx();
+          try {
+            this.audioEl.src = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+            this.audioEl.play().then(() => { this.audioEl.pause(); this.audioEl.currentTime = 0; }).catch(() => {});
+          } catch (e) {}
+          document.removeEventListener('pointerdown', unlock);
+        };
+        document.addEventListener('pointerdown', unlock, { passive: true });
+      },
+
+      cleanText(raw) {
+        if (!raw) return '';
+        return String(raw)
+          .replace(/_{2,}/g, ' chấm chấm chấm ')
+          .replace(/\.\.\./g, ' chấm chấm chấm ')
+          .replace(/\bc\s*\/\s*k\b/gi, 'cờ hay ca')
+          .replace(/\bg\s*\/\s*gh\b/gi, 'gờ đơn hay gờ ghép')
+          .replace(/\bng\s*\/\s*ngh\b/gi, 'ngờ đơn hay ngờ ghép')
+          .replace(/\bch\s*\/\s*tr\b/gi, 'chờ hay trờ')
+          .replace(/\bs\s*\/\s*x\b/gi, 'sờ hay xờ')
+          .replace(/\bl\s*\/\s*n\b/gi, 'lờ hay nờ')
+          .replace(/\br\s*\/\s*d\s*\/\s*gi\b/gi, 'rờ, dờ hay gi')
+          .replace(/[^\p{L}\p{N}\s,.!?:;()-]/gu, ' ')
+          .replace(/\s+/g, ' ')
+          .trim();
+      },
+
+      splitChunks(text, maxLen = 155) {
+        const parts = text.split(/(?<=[.!?])\s+/);
+        const chunks = [];
+        let cur = '';
+        for (const p of parts) {
+          if ((cur + ' ' + p).trim().length <= maxLen) {
+            cur = (cur + ' ' + p).trim();
+          } else {
+            if (cur) chunks.push(cur);
+            if (p.length <= maxLen) cur = p;
+            else {
+              const words = p.split(' ');
+              let sub = '';
+              for (const w of words) {
+                if ((sub + ' ' + w).trim().length <= maxLen) sub = (sub + ' ' + w).trim();
+                else { if (sub) chunks.push(sub); sub = w; }
+              }
+              cur = sub;
+            }
+          }
+        }
+        if (cur) chunks.push(cur);
+        return chunks;
+      },
+
+      stop() {
+        this.speakingId++;
+        this.queue = [];
+        try {
+          if (this.audioEl) { this.audioEl.pause(); this.audioEl.removeAttribute('src'); }
+          if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        } catch (e) {}
+      },
+
+      getFemaleSystemVoice() {
+        if (!('speechSynthesis' in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const viVoices = voices.filter(v => {
+          const lang = (v.lang || '').toLowerCase();
+          const name = (v.name || '').toLowerCase();
+          if (!lang.includes('vi')) return false;
+          return !this.maleBlacklist.some(b => name.includes(b));
+        });
+        if (!viVoices.length) return null;
+        return (
+          viVoices.find(v => /hoaimy|hoai my|natural/i.test(v.name)) ||
+          viVoices.find(v => /linh|lan|mai|google/i.test(v.name)) ||
+          viVoices[0]
+        );
+      },
+
+      async speak(rawText) {
+        if (saveData.muted) return;
+        const text = this.cleanText(rawText);
+        if (!text) return;
+
+        this.stop();
+        const myId = this.speakingId;
+        const mode = saveData.voiceMode || 'online_hd';
+
+        if (mode === 'fpt_south' && saveData.fptKey) {
+          const ok = await this.speakFPT(text, myId);
+          if (ok || myId !== this.speakingId) return;
+        }
+        if (mode === 'gemini_tts' && saveData.geminiKey) {
+          const ok = await this.speakGemini(text, myId);
+          if (ok || myId !== this.speakingId) return;
+        }
+        if (mode === 'edge_female') {
+          const fv = this.getFemaleSystemVoice();
+          if (fv) { this.speakSystemFemale(text, fv); return; }
+        }
+
+        // Mặc định: Giọng Nữ Neural HD (Online)
+        const chunks = this.splitChunks(text, 155);
+        for (const chunk of chunks) {
+          if (myId !== this.speakingId) return;
+          const played = await this.playOnlineChunk(chunk, myId);
+          if (!played && myId === this.speakingId) {
+            const fv = this.getFemaleSystemVoice();
+            if (fv) this.speakSystemFemale(chunk, fv);
+            break;
+          }
+        }
+      },
+
+      playAudioUrl(url, myId) {
+        return new Promise((resolve) => {
+          if (myId !== this.speakingId || !this.audioEl) return resolve(false);
+          const a = this.audioEl;
+          let done = false;
+          const finish = (ok) => {
+            if (done) return;
+            done = true;
+            a.onended = null; a.onerror = null;
+            resolve(ok);
+          };
+          const timer = setTimeout(() => finish(false), 12000);
+          a.onended = () => { clearTimeout(timer); finish(true); };
+          a.onerror = () => { clearTimeout(timer); finish(false); };
+          a.playbackRate = saveData.slowRead ? 0.82 : 1.0;
+          a.src = url;
+          const p = a.play();
+          if (p && p.catch) p.catch(() => { clearTimeout(timer); finish(false); });
+        });
+      },
+
+      async playOnlineChunk(chunk, myId) {
+        const q = encodeURIComponent(chunk);
+        const urls = [
+          `https://translate.google.com/translate_tts?ie=UTF-8&tl=vi&client=tw-ob&q=${q}`,
+          `https://translate.googleapis.com/translate_tts?ie=UTF-8&tl=vi&client=gtx&q=${q}`
+        ];
+        for (const u of urls) {
+          if (myId !== this.speakingId) return false;
+          const ok = await this.playAudioUrl(u, myId);
+          if (ok) return true;
+        }
+        return false;
+      },
+
+      async speakFPT(text, myId) {
+        try {
+          const res = await fetch('https://api.fpt.ai/hmi/tts/v5', {
+            method: 'POST',
+            headers: {
+              'api-key': saveData.fptKey.trim(),
+              'voice': saveData.fptVoice || 'lannhi',
+              'speed': saveData.slowRead ? '-2' : '0'
+            },
+            body: text
+          });
+          if (!res.ok) return false;
+          const data = await res.json();
+          if (data && data.async) {
+            await new Promise(r => setTimeout(r, 900));
+            return await this.playAudioUrl(data.async, myId);
+          }
+        } catch (e) {}
+        return false;
+      },
+
+      async speakGemini(text, myId) {
+        try {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(saveData.geminiKey.trim())}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `Đọc bằng giọng cô giáo nữ miền Nam dịu dàng, rõ ràng cho bé lớp 1: ${text}` }] }],
+              generationConfig: {
+                responseModalities: ['AUDIO'],
+                speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: 'Kore' } } }
+              }
+            })
+          });
+          if (!res.ok) return false;
+          const data = await res.json();
+          const b64 = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+          if (!b64) return false;
+          return await this.playAudioUrl(`data:audio/wav;base64,${b64}`, myId);
+        } catch (e) {}
+        return false;
+      },
+
+      speakSystemFemale(text, voice) {
+        try {
+          if (!('speechSynthesis' in window) || !voice) return;
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'vi-VN';
+          u.voice = voice;
+          u.rate = saveData.slowRead ? 0.72 : 0.92;
+          u.pitch = 1.08;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    };
+
+    function speakVi(text) { NaturalFemaleVoiceEngine.speak(text); }
+
+    /* =========================================================================
+       4. TỦ ĐỒ 6 PHỤ KIỆN & HIỆU ỨNG BÉ RÙA BIỂN 2.5D
+       ========================================================================= */
+    const SHOP_ITEMS = [
+      { id: 'crown', name: 'Vương Miện Vàng', emoji: '👑', price: 25, desc: 'Rùa Biển hóa thành Vua Đại Dương!' },
+      { id: 'goggles', name: 'Kính Lặn Đại Dương', emoji: '🤿', price: 20, desc: 'Lặn ngắm san hô thật ngầu!' },
+      { id: 'bow', name: 'Nơ Hồng Dễ Thương', emoji: '🎀', price: 15, desc: 'Chiếc nơ hồng siêu đáng yêu!' },
+      { id: 'pirate', name: 'Mũ Hải Tặc', emoji: '🏴‍☠️', price: 30, desc: 'Sẵn sàng săn kho báu chữ cái!' },
+      { id: 'cape', name: 'Khăn Choàng Siêu Nhân', emoji: '🦸', price: 35, desc: 'Siêu nhân Rùa Biển giỏi Tiếng Việt!' },
+      { id: 'starfish', name: 'Sao Biển Lấp Lánh', emoji: '🌟', price: 40, desc: 'Gắn ngôi sao tỏa sáng trên mai!' }
+    ];
+
+    function syncTurtleAccessories() {
+      const eq = saveData.equippedItems || [];
+      ['crown', 'goggles', 'bow', 'pirate', 'cape', 'starfish'].forEach(id => {
+        const el = document.getElementById(`acc-${id}`);
+        if (el) el.classList.toggle('hidden', !eq.includes(id));
+      });
+    }
+
+    function animateTurtle(mood) {
+      const btn = document.getElementById('turtle-mascot-btn');
+      if (!btn) return;
+      btn.classList.remove('turtle-idle', 'turtle-happy', 'turtle-sad');
+      void btn.offsetWidth;
+      if (mood === 'happy') {
+        btn.classList.add('turtle-happy');
+        spawnConfetti();
+        setTimeout(() => { btn.classList.remove('turtle-happy'); btn.classList.add('turtle-idle'); }, 800);
+      } else if (mood === 'sad') {
+        btn.classList.add('turtle-sad');
+        setTimeout(() => { btn.classList.remove('turtle-sad'); btn.classList.add('turtle-idle'); }, 500);
+      } else {
+        btn.classList.add('turtle-idle');
+      }
+    }
+
+    function spawnConfetti() {
+      const layer = document.getElementById('confetti-layer');
+      const cols = ['#facc15', '#34d399', '#fb7185', '#38bdf8', '#a78bfa'];
+      for (let i = 0; i < 18; i++) {
+        const d = document.createElement('div');
+        d.style.cssText = `position:absolute;left:${10 + Math.random() * 80}%;top:10%;width:10px;height:10px;border-radius:3px;background:${cols[i % cols.length]};animation:confettiFall ${1.1 + Math.random() * 0.7}s ease-out forwards;`;
+        layer.appendChild(d);
+        setTimeout(() => d.remove(), 1900);
+      }
+    }
+
+    function showTurtleSpeech(msg) {
+      const el = document.getElementById('turtle-speech');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('animate-pop');
+      void el.offsetWidth;
+      el.classList.add('animate-pop');
+    }
+
+    function tapTurtle() {
+      SFX.pop();
+      animateTurtle('happy');
+      const msgs = [
+        'Cố lên bé ơi! Bé giỏi Tiếng Việt lắm đó!',
+        'Chào bé! Cùng Rùa Biển chinh phục 12 hòn đảo nhé!',
+        'Bé nhớ đọc to và rõ ràng để nhớ lâu hơn nha!',
+        'Kéo các thẻ màu cam qua lại để xếp câu thật vui nhé!'
+      ];
+      const m = msgs[Math.floor(Math.random() * msgs.length)];
+      showTurtleSpeech(m + ' 🐢');
+      speakVi(m);
+    }
+
+    /* =========================================================================
+       5. BỘ 20 TRANH MINH HỌA SVG SINH ĐỘNG (ĐẢO 9 – NHÌN HÌNH ĐẶT CÂU)
+       ========================================================================= */
+    function svgPerson(x, y, s, shirt, hair, skin = '#fde0c8', isElder = false, glasses = false) {
+      const hCol = isElder ? '#e2e8f0' : hair;
+      return `<g transform="translate(${x},${y}) scale(${s})">
+        <rect x="-14" y="14" width="28" height="32" rx="11" fill="${shirt}"/>
+        <circle cx="0" cy="0" r="18" fill="${skin}"/>
+        <path d="M-18,-4 Q-16,-22 0,-22 Q16,-22 18,-4 Q10,-12 0,-11 Q-10,-12 -18,-4 Z" fill="${hCol}"/>
+        <circle cx="-6" cy="-1" r="2.2" fill="#1e293b"/>
+        <circle cx="6" cy="-1" r="2.2" fill="#1e293b"/>
+        <circle cx="-10" cy="4" r="2.8" fill="#fda4af" opacity="0.6"/>
+        <circle cx="10" cy="4" r="2.8" fill="#fda4af" opacity="0.6"/>
+        <path d="M-5,6 Q0,11 5,6" stroke="#9f1239" stroke-width="2" fill="none" stroke-linecap="round"/>
+        ${glasses ? `<circle cx="-6" cy="-1" r="5" fill="none" stroke="#475569" stroke-width="1.6"/><circle cx="6" cy="-1" r="5" fill="none" stroke="#475569" stroke-width="1.6"/><line x1="-1" y1="-1" x2="1" y2="-1" stroke="#475569" stroke-width="1.6"/>` : ''}
+      </g>`;
+    }
+
+    function getSceneSVG(id) {
+      const wrap = (bg, inner) => `<svg viewBox="0 0 260 165" class="w-full max-w-[290px] h-auto rounded-2xl border-3 border-sky-200 shadow-md bg-white mx-auto block">${bg}${inner}</svg>`;
+      const out = `<rect width="260" height="165" fill="#bae6fd"/><circle cx="228" cy="26" r="15" fill="#fde047"/><rect y="114" width="260" height="51" fill="#86efac"/>`;
+      const room = `<rect width="260" height="165" fill="#fef3c7"/><rect y="118" width="260" height="47" fill="#fed7aa"/><rect x="18" y="16" width="58" height="44" rx="6" fill="#bae6fd" stroke="#fff" stroke-width="4"/>`;
+      switch (id) {
+        case 1: return wrap(room, `${svgPerson(168,70,1.08,'#f43f5e','#94a3b8','#fde0c8',true)}${svgPerson(86,84,0.9,'#38bdf8','#451a03')}<ellipse cx="132" cy="124" rx="34" ry="15" fill="#d97706"/><circle cx="118" cy="114" r="10" fill="#fffbeb" stroke="#e2e8f0"/><circle cx="134" cy="111" r="10" fill="#fffbeb" stroke="#e2e8f0"/><circle cx="148" cy="115" r="10" fill="#fffbeb" stroke="#e2e8f0"/>`);
+        case 2: return wrap(room, `<path d="M62,144 Q130,160 198,144" stroke="#92400e" stroke-width="7" fill="none" stroke-linecap="round"/><rect x="82" y="110" width="96" height="14" rx="5" fill="#92400e"/>${svgPerson(116,72,1.05,'#b91c1c','#e2e8f0','#fde0c8',true,true)}${svgPerson(156,82,0.82,'#fb923c','#451a03')}`);
+        case 3: return wrap(out, `<line x1="36" y1="12" x2="36" y2="120" stroke="#64748b" stroke-width="4"/><line x1="104" y1="12" x2="104" y2="120" stroke="#64748b" stroke-width="4"/><line x1="32" y1="14" x2="108" y2="14" stroke="#475569" stroke-width="5"/><line x1="56" y1="14" x2="52" y2="100" stroke="#94a3b8" stroke-width="2"/><line x1="86" y1="14" x2="82" y2="100" stroke="#94a3b8" stroke-width="2"/><rect x="46" y="98" width="42" height="7" rx="3" fill="#92400e"/>${svgPerson(68,74,0.78,'#f472b6','#1e293b')}${svgPerson(146,70,1.05,'#ef4444','#451a03')}<path d="M196,116 L224,76 L244,76 L216,116 Z" fill="#3b82f6"/>`);
+        case 4: return wrap(room, `<path d="M62,144 Q130,160 198,144" stroke="#a16207" stroke-width="6" fill="none"/><rect x="86" y="110" width="92" height="14" rx="5" fill="#ca8a04"/>${svgPerson(112,72,1.05,'#a855f7','#e2e8f0','#fde0c8',true,true)}${svgPerson(154,82,0.82,'#22c55e','#451a03')}<path d="M114,102 L134,110 L154,102 L154,124 L134,130 L114,124 Z" fill="#16a34a" stroke="#fff" stroke-width="2"/>`);
+        case 5: return wrap(`<rect width="260" height="165" fill="#dcfce7"/><rect y="124" width="260" height="41" fill="#86efac"/>`, `<rect x="64" y="16" width="132" height="90" rx="6" fill="#60a5fa" stroke="#fff" stroke-width="6"/><line x1="130" y1="16" x2="130" y2="106" stroke="#fff" stroke-width="5"/><text x="86" y="52" font-size="16">✨</text><text x="156" y="46" font-size="16">✨</text>${svgPerson(60,86,0.82,'#a855f7','#7c2d12')}${svgPerson(196,84,0.88,'#0ea5e9','#451a03')}`);
+        case 6: return wrap(room, `${svgPerson(94,70,1.08,'#f472b6','#e2e8f0','#fde0c8',true,true)}${svgPerson(172,90,0.85,'#facc15','#451a03')}<text x="122" y="106" font-size="30">💐</text>`);
+        case 7: return wrap(`<rect width="260" height="165" fill="#bae6fd"/><circle cx="222" cy="26" r="14" fill="#fde047"/><rect y="104" width="260" height="61" fill="#64748b"/>`, `<rect x="18" y="112" width="26" height="44" fill="#fff"/><rect x="68" y="112" width="26" height="44" fill="#fff"/><rect x="118" y="112" width="26" height="44" fill="#fff"/><rect x="168" y="112" width="26" height="44" fill="#fff"/><rect x="218" y="112" width="26" height="44" fill="#fff"/>${svgPerson(152,66,1.04,'#fb7185','#78350f')}${svgPerson(98,90,0.78,'#facc15','#451a03')}`);
+        case 8: return wrap(room, `<text x="44" y="36" font-size="22">🎵</text><text x="122" y="28" font-size="22">🎶</text><text x="196" y="38" font-size="22">🎵</text>${svgPerson(64,84,0.88,'#22c55e','#451a03')}${svgPerson(130,80,0.9,'#06b6d4','#1e293b')}${svgPerson(196,84,0.88,'#f43f5e','#78350f')}`);
+        case 9: return wrap(room, `${svgPerson(84,70,0.9,'#38bdf8','#451a03')}${svgPerson(176,70,0.9,'#f472b6','#1e293b')}<rect x="44" y="106" width="80" height="42" rx="6" fill="#d97706"/><rect x="136" y="106" width="80" height="42" rx="6" fill="#d97706"/><rect x="64" y="98" width="40" height="12" rx="2" fill="#fff"/><rect x="156" y="98" width="40" height="12" rx="2" fill="#fff"/>`);
+        case 10: return wrap(out, `${svgPerson(130,54,1.0,'#ef4444','#78350f')}<ellipse cx="136" cy="90" rx="22" ry="12" fill="#d97706"/><line x1="154" y1="86" x2="180" y2="78" stroke="#78350f" stroke-width="5"/>${svgPerson(58,94,0.75,'#facc15','#1e293b')}${svgPerson(202,94,0.75,'#a855f7','#451a03')}<text x="176" y="40" font-size="20">🎶</text>`);
+        case 11: return wrap(room, `${svgPerson(94,76,0.92,'#8b5cf6','#1e293b')}${svgPerson(166,76,0.92,'#38bdf8','#b45309')}<path d="M98,108 L130,118 L162,108 L162,140 L130,148 L98,140 Z" fill="#ef4444" stroke="#fff" stroke-width="2"/>`);
+        case 12: return wrap(out, `<text x="20" y="94" font-size="34">🦁</text><text x="58" y="66" font-size="36">🦒</text><text x="200" y="94" font-size="36">🐘</text>${svgPerson(152,72,0.98,'#22c55e','#451a03')}${svgPerson(116,84,0.85,'#f472b6','#78350f')}${svgPerson(86,102,0.68,'#facc15','#451a03')}`);
+        case 13: return wrap(out, `<circle cx="130" cy="38" r="24" fill="none" stroke="#ef4444" stroke-width="6"/><line x1="113" y1="21" x2="147" y2="55" stroke="#ef4444" stroke-width="6"/>${svgPerson(78,90,0.88,'#3b82f6','#78350f')}<g transform="translate(186,80)"><circle cx="0" cy="-16" r="20" fill="#1e293b"/><rect x="-18" y="4" width="36" height="50" rx="12" fill="#1e293b"/></g><text x="136" y="104" font-size="24">🎁</text>`);
+        case 14: return wrap(out, `${svgPerson(76,82,0.9,'#14b8a6','#78350f')}${svgPerson(180,82,0.9,'#2563eb','#1e293b')}<text x="116" y="136" font-size="30">⚽</text>`);
+        case 15: return wrap(out, `<polygon points="116,134 144,134 130,102" fill="#d97706"/><line x1="48" y1="120" x2="212" y2="84" stroke="#f59e0b" stroke-width="10" stroke-linecap="round"/>${svgPerson(66,90,0.82,'#22c55e','#451a03')}${svgPerson(194,60,0.82,'#f472b6','#1e293b')}`);
+        case 16: return wrap(room, `<rect x="98" y="22" width="64" height="80" fill="#fff" stroke="#b45309" stroke-width="4"/><circle cx="122" cy="46" r="10" fill="#fde047"/><text x="116" y="86" font-size="28">🌷</text>${svgPerson(58,84,0.88,'#38bdf8','#451a03')}${svgPerson(202,84,0.88,'#34d399','#1e293b')}<text x="36" y="80" font-size="20">🎨</text>`);
+        case 17: return wrap(out, `<ellipse cx="130" cy="132" rx="96" ry="26" fill="#fde047" stroke="#d97706" stroke-width="4"/>${svgPerson(86,80,0.85,'#38bdf8','#78350f')}${svgPerson(176,80,0.85,'#fbbf24','#92400e')}<rect x="118" y="112" width="24" height="22" rx="4" fill="#0ea5e9"/>`);
+        case 18: return wrap(room, `<rect x="8" y="16" width="38" height="112" fill="#cbd5e1" rx="4"/><rect x="214" y="16" width="38" height="112" fill="#cbd5e1" rx="4"/><text x="14" y="48" font-size="18">🍎</text><text x="220" y="48" font-size="18">🍌</text>${svgPerson(152,70,1.0,'#10b981','#78350f')}${svgPerson(92,90,0.78,'#38bdf8','#451a03')}<text x="116" y="136" font-size="34">🛒</text>`);
+        case 19: return wrap(out, `<rect x="176" y="68" width="16" height="56" fill="#92400e"/><circle cx="184" cy="54" r="32" fill="#16a34a"/>${svgPerson(88,84,0.9,'#fb923c','#1e293b')}<text x="116" y="110" font-size="26">🚿</text><text x="146" y="134" font-size="22">🌺</text>`);
+        case 20: return wrap(room, `<text x="20" y="52" font-size="34">🌸</text>${svgPerson(80,72,0.92,'#ef4444','#e2e8f0','#fde0c8',true,true)}${svgPerson(180,72,0.92,'#f59e0b','#451a03')}${svgPerson(130,86,0.78,'#38bdf8','#1e293b')}<rect x="108" y="120" width="44" height="32" rx="6" fill="#16a34a" stroke="#fde047" stroke-width="3"/>`);
+        default: return wrap(out, `<text x="110" y="96" font-size="44">🐢</text>`);
+      }
+    }
+
+    /* =========================================================================
+       6. KHO 340+ CÂU HỎI CHUẨN CHÍNH TẢ 100% CHO 12 HÒN ĐẢO
+       ========================================================================= */
+    // ĐẢO 1: 30 Âm & Vần Cơ Bản
+    const D1_ITEMS = [
+      ['buổi sáng','uôi','🌅',['hoa xoan','chim khuyên','ngôi trường']],
+      ['hoa xoan','oan','🌸',['buổi sáng','con suối','quả bưởi']],
+      ['chim khuyên','uyên','🐦',['chim sẻ','hoa hồng','cây bàng']],
+      ['ngôi trường','ương','🏫',['cái trống','đám mây','quả táo']],
+      ['con suối','uôi','🏞️',['khu vườn','hoa phượng','quyển sách']],
+      ['khu vườn','ươn','🌳',['con suối','hươu sao','bông tuyết']],
+      ['hoa phượng','ương','🌺',['hoa xoan','hoa mai','hoa sen']],
+      ['quyển sách','uyên','📖',['quyển vở','bút chì','thước kẻ']],
+      ['hươu sao','ươu','🦌',['con voi','chú thỏ','con rùa']],
+      ['quả bưởi','ươi','🍊',['quả táo','quả cam','quả na']],
+      ['chuối chín','uôi','🍌',['cam ngọt','nhãn lồng','vải thiều']],
+      ['bông tuyết','uyết','❄️',['đám mây','mặt trời','cầu vồng']],
+      ['tàu thủy','uy','🚢',['máy bay','xe đạp','ô tô']],
+      ['chiếc thuyền','uyên','⛵',['dòng sông','cái cầu','con đường']],
+      ['dòng sông','ông','🌊',['khu vườn','cánh đồng','ngọn núi']],
+      ['đám mây','ây','☁️',['ngôi sao','mặt trời','bông hoa']],
+      ['cái trống','ông','🥁',['cái bảng','cây đàn','cái ghế']],
+      ['bông hoa','oa','🌼',['chiếc lá','cành cây','gốc tre']],
+      ['con kiến','iên','🐜',['con ong','con bướm','con sâu']],
+      ['ngôi sao','ao','⭐',['mặt trăng','đám mây','cầu vồng']],
+      ['mặt trời','ơi','☀️',['mặt trăng','ngôi sao','bầu trời']],
+      ['cầu vồng','ông','🌈',['cơn mưa','tia nắng','giọt sương']],
+      ['quyển vở','uyên','📓',['cục tẩy','cái cặp','hộp bút']],
+      ['chiếc lá','iêc','🍃',['bông hoa','quả ngọt','cành khô']],
+      ['quả táo','ao','🍎',['quả ổi','quả lê','quả mít']],
+      ['con voi','oi','🐘',['con hổ','con gấu','con khỉ']],
+      ['chú thỏ','th','🐇',['chú mèo','chú chó','chú vịt']],
+      ['cá heo','eo','🐬',['cá vàng','cá chép','cá thu']],
+      ['con rùa','ua','🐢',['con cua','con tôm','con ốc']],
+      ['cây bàng','ang','🌳',['cây đa','cây tre','cây dừa']]
+    ].map(([w, r, e, d], i) => ({
+      uid: `d1_${i}`, type: 'mcq', badge: `Âm / Vần "${r}"`, emoji: e,
+      prompt: `Bé hãy chọn từ có chứa âm hoặc vần "${r}" nhé!`,
+      promptSpeech: `Bé hãy quan sát và chọn từ có chứa âm hoặc vần ${r} nhé!`,
+      answerSpeech: w, options: [w, ...d], answerText: w,
+      explain: `Từ "${w}" có chứa âm/vần "${r}".`
+    }));
+
+    // ĐẢO 2: 30 Dấu Thanh Kỳ Diệu
+    const D2_ITEMS = [
+      ['Con ___ đang bơi dưới nước.','cá','🐟',['cá','cà','cả','cạ']],
+      ['Bà em có mái tóc ___.','bạc','👵',['bác','bạc','bảc','bãc']],
+      ['Bé vẽ ông mặt trời màu ___.','đỏ','🔴',['đó','đò','đỏ','đọ']],
+      ['Mẹ đi chợ mua quả ___.','khế','⭐',['khế','khề','khể','khệ']],
+      ['Chú mèo trèo lên cây ___.','cau','🌴',['cáu','càu','cau','cạu']],
+      ['Sân trường có nhiều cây ___.','bàng','🌳',['báng','bàng','bảng','bạng']],
+      ['Cô giáo viết chữ lên ___.','bảng','🏫',['báng','bàng','bảng','bạng']],
+      ['Con đường về quê rất ___.','đẹp','🛣️',['đép','đẹp','đẻp','đẽp']],
+      ['Buổi sáng bé uống một ly ___.','sữa','🥛',['sứa','sửa','sữa','sựa']],
+      ['Bố đang ___ lại chiếc xe đạp.','sửa','🔧',['sứa','sửa','sữa','sựa']],
+      ['Bé thích ăn quả ___ chín ngọt.','nhãn','🍇',['nhán','nhàn','nhản','nhãn']],
+      ['Mùa xuân trăm hoa đua ___.','nở','🌸',['nớ','nờ','nở','nỡ']],
+      ['Bé không ___ làm rơi đồ chơi.','nỡ','🧸',['nớ','nờ','nở','nỡ']],
+      ['Bác nông dân đang cày ___.','ruộng','🌾',['ruống','ruồng','ruổng','ruộng']],
+      ['Chim sẻ hót líu lo trên ___.','cành','🐦',['cánh','cành','cảnh','cạnh']],
+      ['Chú chim vỗ ___ bay lên trời.','cánh','🕊️',['cánh','cành','cảnh','cạnh']],
+      ['Ngồi ___ cửa sổ thật mát mẻ.','cạnh','🪟',['cánh','cành','cảnh','cạnh']],
+      ['Bầu trời hôm nay rất ___.','xanh','☁️',['xánh','xành','xanh','xạnh']],
+      ['Bé xếp hàng ngay ___ vào lớp.','ngắn','👧',['ngăn','ngắn','ngằn','ngẳn']],
+      ['Chú thỏ có đôi tai rất ___.','dài','🐇',['dái','dài','dải','dại']],
+      ['Cầu vồng hiện ra sau cơn ___.','mưa','🌈',['mứa','mừa','mưa','mựa']],
+      ['Con gà trống gáy vang buổi ___.','sớm','🐓',['sơm','sớm','sờm','sởm']],
+      ['Bé đi ngủ lúc chín giờ ___.','tối','🌙',['tôi','tối','tồi','tổi']],
+      ['Chiếc cặp sách của bé rất ___.','mới','🎒',['mơi','mới','mời','mởi']],
+      ['Bé ___ ông bà ăn bánh bao.','mời','🥟',['mơi','mới','mời','mởi']],
+      ['Đàn cá vàng bơi lội tung ___.','tăng','🐠',['tăng','tắng','tằng','tẳng']],
+      ['Mẹ nấu món canh cua rất ___.','ngon','🍲',['ngón','ngòn','ngon','ngọn']],
+      ['Chú sóc trèo lên ___ cây cao.','ngọn','🐿️',['ngón','ngòn','ngon','ngọn']],
+      ['Bé học bài rất chăm ___.','chỉ','📖',['chĩ','chí','chỉ','chị']],
+      ['Nước trong suối chảy róc ___.','rách','💧',['rạch','rách','rảnh','rành']]
+    ].map(([s, ans, e, opts], i) => ({
+      uid: `d2_${i}`, type: 'mcq', badge: 'Dấu Thanh Kỳ Diệu', emoji: e,
+      prompt: s.replace('___', '______'),
+      promptSpeech: 'Bé hãy quan sát hình và chọn từ có dấu thanh đúng điền vào chỗ trống nhé!',
+      answerSpeech: s.replace('___', ans), options: opts, answerText: ans,
+      explain: `Câu đúng: "${s.replace('___', ans)}"`
+    }));
+
+    // ĐẢO 3: 36 Luật Chính Tả Vàng (c/k, g/gh, ng/ngh)
+    const D3_ITEMS = [
+      ['...on cá','c',['c','k'],'🐟','con cá'],['...ể chuyện','k',['c','k'],'📖','kể chuyện'],
+      ['thước ...ẻ','k',['c','k'],'📏','thước kẻ'],['quả ...am','c',['c','k'],'🍊','quả cam'],
+      ['con ...iến','k',['c','k'],'🐜','con kiến'],['cái ...éo','k',['c','k'],'✂️','cái kéo'],
+      ['cây ...au','c',['c','k'],'🌴','cây cau'],['...ính mắt','k',['c','k'],'👓','kính mắt'],
+      ['con ...ua','c',['c','k'],'🦀','con cua'],['...ẹo ngọt','k',['c','k'],'🍬','kẹo ngọt'],
+      ['...ái cặp','c',['c','k'],'🎒','cái cặp'],['...ỳ lân','k',['c','k'],'🦄','kỳ lân'],
+      ['...ế gỗ','gh',['g','gh'],'🪑','ghế gỗ'],['con ...à','g',['g','gh'],'🐓','con gà'],
+      ['...i chép','gh',['g','gh'],'✍️','ghi chép'],['...ọn gàng','g',['g','gh'],'🧹','gọn gàng'],
+      ['...ập ...ềnh','gh',['g','gh'],'⛰️','gập ghềnh'],['nhà ...a','g',['g','gh'],'🚉','nhà ga'],
+      ['con ...ẹ','gh',['g','gh'],'🦀','con ghẹ'],['...ỗ quý','g',['g','gh'],'🪵','gỗ quý'],
+      ['...ép hình','gh',['g','gh'],'🧩','ghép hình'],['...ấu bông','g',['g','gh'],'🧸','gấu bông'],
+      ['...é thăm','gh',['g','gh'],'🏠','ghé thăm'],['...ối êm','g',['g','gh'],'🛏️','gối êm'],
+      ['...ôi nhà','ng',['ng','ngh'],'🏡','ngôi nhà'],['...ỉ hè','ngh',['ng','ngh'],'🏖️','nghỉ hè'],
+      ['củ ...ệ','ngh',['ng','ngh'],'🧡','củ nghệ'],['con ...an','ng',['ng','ngh'],'🦆','con ngan'],
+      ['con ...é','ngh',['ng','ngh'],'🐃','con nghé'],['...õ nhỏ','ng',['ng','ngh'],'🏘️','ngõ nhỏ'],
+      ['bắp ...ô','ng',['ng','ngh'],'🌽','bắp ngô'],['con ...ựa','ng',['ng','ngh'],'🐴','con ngựa'],
+      ['...ủ ngon','ng',['ng','ngh'],'😴','ngủ ngon'],['lắng ...e','ngh',['ng','ngh'],'👂','lắng nghe'],
+      ['...iêng đầu','ngh',['ng','ngh'],'🙂','nghiêng đầu'],['...ọt ngào','ng',['ng','ngh'],'🍯','ngọt ngào']
+    ].map(([blank, ans, opts, e, full], i) => ({
+      uid: `d3_${i}`, type: 'mcq', badge: `Luật ${opts.join(' / ')}`, emoji: e,
+      hint: 'Mẹo nhớ nhanh: k, gh, ngh CHỈ đi trước e, ê, i!',
+      prompt: `Điền "${opts[0]}" hay "${opts[1]}" vào chỗ trống:  ${blank}`,
+      promptSpeech: `Bé hãy nhớ luật chính tả ${opts.join('/')} và chọn chữ cái đầu đúng nhé!`,
+      answerSpeech: full, options: opts, answerText: ans,
+      explain: `Đáp án đúng là "${ans}" → ${full}.`
+    }));
+
+    // ĐẢO 4: 12 Bộ Nối Tiếng & Ghép Hình (48 cặp)
+    const D4_ITEMS = [
+      [['học','bài'],['nhảy','dây'],['đôi','dép'],['vui','chơi']],
+      [['chăm','chỉ'],['ngoan','ngoãn'],['lễ','phép'],['sạch','sẽ']],
+      [['quét','nhà'],['tưới','cây'],['nhặt','rau'],['gấp','chăn']],
+      [['bầu','trời'],['cây','cối'],['bầy','chim'],['dòng','sông']],
+      [['quyển','sách'],['thước','kẻ'],['bút','chì'],['cục','tẩy']],
+      [['ông','bà'],['bố','mẹ'],['anh','chị'],['bạn','bè']],
+      [['cà chua','🍅'],['giỏ tre','🧺'],['ngựa phi','🐴'],['thỏ xám','🐇']],
+      [['quả táo','🍎'],['quả chuối','🍌'],['quả cam','🍊'],['quả dưa','🍉']],
+      [['mặt trời','☀️'],['mặt trăng','🌙'],['ngôi sao','⭐'],['đám mây','☁️']],
+      [['xe đạp','🚲'],['ô tô','🚗'],['máy bay','✈️'],['tàu thủy','🚢']],
+      [['con mèo','🐱'],['con chó','🐶'],['con gà','🐓'],['con vịt','🦆']],
+      [['cầu vồng','🌈'],['bóng đá','⚽'],['cây đàn','🎸'],['bó hoa','💐']]
+    ].map((pairs, i) => ({
+      uid: `d4_${i}`, type: 'match',
+      badge: i < 6 ? 'Nối Tiếng Thành Từ' : 'Nối Từ Với Hình',
+      prompt: i < 6 ? 'Chạm 1 tiếng bên trái rồi chạm tiếng bên phải để ghép thành từ có nghĩa:' : 'Chạm từ ngữ bên trái rồi chạm hình ảnh tương ứng bên phải:',
+      promptSpeech: i < 6 ? 'Bé hãy nối mỗi tiếng bên trái với tiếng bên phải để tạo thành từ có nghĩa nhé!' : 'Bé hãy nối từ ngữ bên trái với hình ảnh tương ứng bên phải cho đúng nhé!',
+      answerSpeech: 'Hoan hô bé! Bé đã nối đúng tất cả các cặp rồi!',
+      pairs: pairs.map(([l, r]) => ({ left: l, right: r }))
+    }));
+
+    // ĐẢO 5: 44 Vần Khó (từ 9 đề thi HK1 + HK2)
+    const D5_ITEMS = [
+      ['ch___ bộ','ạy',['ạy','ại'],'🏃','chạy bộ'],['quả v___','ải',['ải','ảy'],'🍒','quả vải'],
+      ['máy b___','ay',['ay','ai'],'✈️','máy bay'],['con n___','ai',['ai','ay'],'🦌','con nai'],
+      ['cái t___','ai',['ai','ay'],'👂','cái tai'],['bàn t___','ay',['ay','ai'],'✋','bàn tay'],
+      ['nh___ dây','ảy',['ảy','ải'],'👧','nhảy dây'],['hoa m___','ai',['ai','ay'],'🌼','hoa mai'],
+      ['v___ phấn','iên',['iên','iêm'],'🖍️','viên phấn'],['dừa x___','iêm',['iêm','iên'],'🥥','dừa xiêm'],
+      ['tờ t___','iền',['iền','iềm'],'💵','tờ tiền'],['kim t___','iêm',['iêm','iên'],'💉','kim tiêm'],
+      ['k___ mát','ính',['ính','ích'],'🕶️','kính mát'],['l___ để bàn','ịch',['ịch','inh'],'📅','lịch để bàn'],
+      ['b___ sứ','ình',['ình','ịch'],'🏺','bình sứ'],['x___ đu','ích',['ích','inh'],'🎠','xích đu'],
+      ['lính c___ hỏa','ứu',['ứu','íu'],'🚒','lính cứu hỏa'],['cái r___','ìu',['ìu','ừu'],'🪓','cái rìu'],
+      ['quả l___','ựu',['ựu','ịu'],'🍎','quả lựu'],['mẹ đ___ con','ịu',['ịu','ựu'],'🤱','mẹ địu con'],
+      ['s___ má','ưng',['ưng','ung'],'🤕','sưng má'],['quả s___','ung',['ung','ưng'],'🍈','quả sung'],
+      ['quả tr___','ứng',['ứng','úng'],'🥚','quả trứng'],['đói b___','ụng',['ụng','ựng'],'😋','đói bụng'],
+      ['bé bị b___','ệnh',['ệnh','ạnh'],'🤒','bé bị bệnh'],['b___ chưng','ánh',['ánh','ênh'],'🟩','bánh chưng'],
+      ['rộng m___ mông','ênh',['ênh','anh'],'🌾','rộng mênh mông'],['quả ch___','anh',['anh','ênh'],'🍋','quả chanh'],
+      ['hoa l___','an',['an','ang'],'🌺','hoa lan'],['cái th___','ang',['ang','an'],'🪜','cái thang'],
+      ['con ng___','an',['an','ang'],'🦆','con ngan'],['tr___ vở','ang',['ang','an'],'📖','trang vở'],
+      ['công v___','iên',['iên','iêng'],'🏞️','công viên'],['cô t___','iên',['iên','iêng'],'🧚','cô tiên'],
+      ['cái ch___','iêng',['iêng','iên'],'🥁','cái chiêng'],['nằm ngh___','iêng',['iêng','iên'],'🛌','nằm nghiêng'],
+      ['quả ch___','uối',['uối','ưới'],'🍌','quả chuối'],['quả b___','ưởi',['ưởi','uổi'],'🍊','quả bưởi'],
+      ['b___ sáng','uổi',['uổi','ưởi'],'🌅','buổi sáng'],['t___ cây','ưới',['ưới','uối'],'🚿','tưới cây'],
+      ['con s___','uối',['uối','ưới'],'🏞️','con suối'],['nụ c___','ười',['ười','uồi'],'😊','nụ cười'],
+      ['cái ch___','uông',['uông','ương'],'🔔','cái chuông'],['ngôi tr___','ường',['ường','uồng'],'🏫','ngôi trường']
+    ].map(([blank, ans, opts, e, full], i) => ({
+      uid: `d5_${i}`, type: 'mcq', badge: 'Chinh Phục Vần Khó', emoji: e,
+      prompt: `Chọn vần đúng điền vào chỗ trống:  ${blank.replace('___', '______')}`,
+      promptSpeech: 'Bé hãy quan sát hình gợi ý và chọn vần đúng điền vào chỗ trống nhé!',
+      answerSpeech: full, options: opts, answerText: ans,
+      explain: `Từ đúng là "${full}".`
+    }));
+
+    // ĐẢO 6: 36 Phụ Âm Đầu Dễ Lẫn (ch/tr, s/x, l/n, r/d/gi)
+    const D6_ITEMS = [
+      ['vầng ...ăng','tr',['ch','tr'],'🌙','vầng trăng'],['...im sẻ','ch',['ch','tr'],'🐦','chim sẻ'],
+      ['mái ...ường','tr',['ch','tr'],'🏫','mái trường'],['...ăm học','ch',['ch','tr'],'📚','chăm học'],
+      ['cây ...e','tr',['ch','tr'],'🎋','cây tre'],['...ú mèo','ch',['ch','tr'],'🐱','chú mèo'],
+      ['bức ...anh','tr',['ch','tr'],'🖼️','bức tranh'],['...ong ...óng','ch',['ch','tr'],'🌀','chong chóng'],
+      ['quả ...anh','ch',['ch','tr'],'🍋','quả chanh'],['...âu ...ấu','ch',['ch','tr'],'🦗','châu chấu'],
+      ['ngôi ...ao','s',['s','x'],'⭐','ngôi sao'],['...e đạp','x',['s','x'],'🚲','xe đạp'],
+      ['quyển ...ách','s',['s','x'],'📖','quyển sách'],['màu ...anh','x',['s','x'],'💚','màu xanh'],
+      ['dòng ...ông','s',['s','x'],'🌊','dòng sông'],['mùa ...uân','x',['s','x'],'🌸','mùa xuân'],
+      ['chim ...ẻ','s',['s','x'],'🐦','chim sẻ'],['...ích đu','x',['s','x'],'🎠','xích đu'],
+      ['con ...óc','s',['s','x'],'🐿️','con sóc'],['...ếp hàng','x',['s','x'],'👧','xếp hàng'],
+      ['...á cây','l',['l','n'],'🍃','lá cây'],['...ắng sớm','n',['l','n'],'☀️','nắng sớm'],
+      ['...ớp học','l',['l','n'],'🏫','lớp học'],['bông ...úa','l',['l','n'],'🌾','bông lúa'],
+      ['...ấu cơm','n',['l','n'],'🍚','nấu cơm'],['quả ...a','n',['l','n'],'🍈','quả na'],
+      ['...àm bài','l',['l','n'],'✍️','làm bài'],['...ụ cười','n',['l','n'],'😊','nụ cười'],
+      ['cô ...áo','gi',['r','d','gi'],'👩‍🏫','cô giáo'],['con ...ùa','r',['r','d','gi'],'🐢','con rùa'],
+      ['quả ...ưa','d',['r','d','gi'],'🍉','quả dưa'],['...òng sông','d',['r','d','gi'],'🌊','dòng sông'],
+      ['...a đình','gi',['r','d','gi'],'👨‍👩‍👧','gia đình'],['cái ...ổ','r',['r','d','gi'],'🧺','cái rổ'],
+      ['...ó xuân','gi',['r','d','gi'],'🌬️','gió xuân'],['...au xanh','r',['r','d','gi'],'🥬','rau xanh']
+    ].map(([blank, ans, opts, e, full], i) => ({
+      uid: `d6_${i}`, type: 'mcq', badge: `Phụ âm ${opts.join(' / ')}`, emoji: e,
+      prompt: `Điền âm đầu đúng vào chỗ trống:  ${blank}`,
+      promptSpeech: `Bé hãy quan sát hình và chọn phụ âm đầu ${opts.join('/')} điền vào chỗ trống nhé!`,
+      answerSpeech: full, options: opts, answerText: ans,
+      explain: `Từ đúng là "${full}".`
+    }));
+
+    // ĐẢO 7: 40 Điền Từ Hoàn Chỉnh Câu
+    const D7_ITEMS = [
+      ['Buổi sáng, mặt trời ___ rực rỡ.','mọc','🌅',['mọc','ngủ','bơi','ăn']],
+      ['Đàn chim sẻ ___ rít trên cành cây.','ríu','🐦',['ríu','chạy','bơi','viết']],
+      ['Bé Lan rất chăm chỉ ___ bài.','học','📖',['học','bay','bơi','nở']],
+      ['Mùa xuân đến, trăm hoa đua ___.','nở','🌸',['nở','chạy','hót','bay']],
+      ['Chú mèo mướp đang nằm phơi ___.','nắng','🐈',['nắng','mưa','gió','nước']],
+      ['Đàn cá vàng ___ lội tung tăng trong bể.','bơi','🐠',['bơi','bay','chạy','hót']],
+      ['Bé giúp mẹ ___ nhà thật sạch sẽ.','quét','🧹',['quét','nấu','đọc','hát']],
+      ['Cô giáo đang ___ bài trên bảng.','giảng','👩‍🏫',['giảng','bơi','bay','ngủ']],
+      ['Cuối tuần, gia đình em đi tham quan ___.','sở thú','🦁',['sở thú','bút chì','cái bàn','quyển vở']],
+      ['Bạn Nam mặc áo ___ khi trời lạnh.','ấm','🧥',['ấm','ngọt','cao','tròn']],
+      ['Mẹ nấu bữa cơm tối thật ___ lành.','ngon','🍲',['ngon','xanh','cao','nhanh']],
+      ['Trong vườn, bà trồng nhiều cây ăn ___.','quả','🍊',['quả','sách','ghế','bảng']],
+      ['Bầu trời hôm nay trong ___ và có nắng đẹp.','xanh','☁️',['xanh','ngọt','mềm','nặng']],
+      ['Giờ ra chơi, các bạn nhỏ vui vẻ ___ dây.','nhảy','👧',['nhảy','nấu','ngủ','viết']],
+      ['Em luôn vâng lời ông bà và ___.','bố mẹ','👨‍👩‍👧',['bố mẹ','cái ghế','con cá','bông hoa']],
+      ['Đèn giao thông màu đỏ thì mọi người phải ___ lại.','dừng','🚦',['dừng','chạy','bay','hát']],
+      ['Bé không nhận quà từ người ___.','lạ','🚫',['lạ','quen','hiền','tốt']],
+      ['Mùa hè, hoa phượng nở đỏ ___ cả sân trường.','rực','🌺',['rực','ngọt','mát','êm']],
+      ['Các bác nông dân đang chăm chỉ ___ việc ngoài đồng.','làm','🌾',['làm','ngủ','bay','bơi']],
+      ['Bà thường ___ chuyện cổ tích cho bé nghe.','kể','👵',['kể','bơi','chạy','bay']],
+      ['Hai chị em cùng nhau chơi ___ quay.','đu','🎡',['đu','viết','đọc','ăn']],
+      ['Bố và em cùng đi ___ cá ở bờ ao.','câu','🎣',['câu','bay','hát','vẽ']],
+      ['Chú sóc nâu chăm chỉ nhặt hạt ___ cho mùa đông.','dẻ','🐿️',['dẻ','cát','đá','giấy']],
+      ['Đàn én nhỏ bay ___ trên bầu trời mùa xuân.','lượn','🕊️',['lượn','bơi','ngồi','nằm']],
+      ['Tán cây bàng xòe rộng che ___ cho chúng em.','mát','🌳',['mát','nóng','ngọt','cay']],
+      ['Bé rửa tay sạch sẽ trước khi ___ cơm.','ăn','🍚',['ăn','ngủ','chạy','bay']],
+      ['Bạn Hà rất tốt bụng, hay giúp ___ các bạn.','đỡ','🤝',['đỡ','quên','ngủ','bay']],
+      ['Bé đánh ___ sạch sẽ trước khi đi ngủ.','răng','🪥',['răng','cây','nhà','sách']],
+      ['Mặt biển buổi sớm phẳng ___ và xanh biếc.','lặng','🌊',['lặng','chua','ngọt','cao']],
+      ['Chú gà trống ___ vang báo hiệu trời sáng.','gáy','🐓',['gáy','bơi','viết','đọc']],
+      ['Mẹ dẫn bé đi ___ thị mua đồ ăn.','siêu','🛒',['siêu','cao','xa','gần']],
+      ['Bé tặng bà một bó ___ thật tươi thắm.','hoa','💐',['hoa','đá','cát','mây']],
+      ['Hai anh em cùng nhau ___ cửa kính sạch bóng.','lau','🪟',['lau','ăn','uống','ngủ']],
+      ['Trung thu, chúng em vui vẻ rước ___ ông sao.','đèn','🏮',['đèn','bút','ghế','bàn']],
+      ['Con công múa xòe ___ rất đẹp.','cánh','🦚',['cánh','chân','tai','mũi']],
+      ['Chim họa mi ___ rất hay trên cành cây.','hót','🐦',['hót','bơi','chạy','ngủ']],
+      ['Gà mẹ âu yếm ___ đàn gà con kiếm mồi.','nhìn','🐥',['nhìn','bay','bơi','viết']],
+      ['Những hàng cây xanh che ___ mát cho con đường.','bóng','🌳',['bóng','nắng','gió','mưa']],
+      ['Ông em trồng rất nhiều cây ăn ___ trong vườn.','quả','🍊',['quả','bàn','ghế','sách']],
+      ['Em rất yêu quý ___ trường tiểu học của em.','mái','🏫',['mái','cái','con','chiếc']]
+    ].map(([s, ans, e, opts], i) => ({
+      uid: `d7_${i}`, type: 'fill', badge: 'Điền Từ Hoàn Chỉnh Câu', emoji: e,
+      sentence: s, answerText: ans, options: opts,
+      promptSpeech: `${s.replace('___', ' chấm chấm chấm ')} Bé hãy chọn từ thích hợp điền vào chỗ trống nhé!`,
+      answerSpeech: s.replace('___', ans),
+      explain: `Câu hoàn chỉnh: "${s.replace('___', ans)}"`
+    }));
+
+    // ĐẢO 8: 36 Sắp Xếp Từ Thành Câu Hoàn Chỉnh (27 câu PDF Cô Bích + 9 câu mở rộng)
+    const D8_ITEMS = [
+      [['Bạn','Nam','mặc','áo','ấm.'], ['Bạn Nam mặc áo ấm.']],
+      [['Chúng','em','chơi','bập','bênh.'], ['Chúng em chơi bập bênh.']],
+      [['Hôm','nay','em','đến','trường.'], ['Hôm nay em đến trường.']],
+      [['Sở','thú','có','sư','tử.'], ['Sở thú có sư tử.']],
+      [['Cô','Thảo','là','cô','giáo','chủ','nhiệm','của','em.'], ['Cô Thảo là cô giáo chủ nhiệm của em.']],
+      [['Trung','thu','em','chơi','rước','đèn.'], ['Trung thu em chơi rước đèn.']],
+      [['Chim','họa mi','hót','rất','hay.'], ['Chim họa mi hót rất hay.']],
+      [['Lan','và','Nga','đang','đọc','truyện.'], ['Lan và Nga đang đọc truyện.', 'Nga và Lan đang đọc truyện.']],
+      [['Mẹ','chở','em','đi','chơi','sở thú.'], ['Mẹ chở em đi chơi sở thú.']],
+      [['Ba','và','em','đi','câu','cá.'], ['Ba và em đi câu cá.', 'Em và ba đi câu cá.']],
+      [['Hai','chị','em','chơi','đu','quay.'], ['Hai chị em chơi đu quay.']],
+      [['Nhà','bà','ngoại','có','chó','xù.'], ['Nhà bà ngoại có chó xù.']],
+      [['Bé','Na','rất','siêng','học','bài.'], ['Bé Na rất siêng học bài.']],
+      [['Bà','kể','chuyện','cho','bé','nghe.'], ['Bà kể chuyện cho bé nghe.']],
+      [['Chủ nhật','em','cùng','mẹ','đi','siêu thị.'], ['Chủ nhật em cùng mẹ đi siêu thị.', 'Chủ nhật mẹ cùng em đi siêu thị.']],
+      [['Các','bạn','đang','tập','thể dục.'], ['Các bạn đang tập thể dục.']],
+      [['Chú mèo','nằm','phơi nắng','bên','thềm nhà.'], ['Chú mèo nằm phơi nắng bên thềm nhà.']],
+      [['Gà mẹ','âu yếm','nhìn','gà con.'], ['Gà mẹ âu yếm nhìn gà con.']],
+      [['Trẻ em','cần','vâng lời','bố mẹ.'], ['Trẻ em cần vâng lời bố mẹ.']],
+      [['Em','không được','mở cửa','cho','người lạ.'], ['Em không được mở cửa cho người lạ.']],
+      [['Đèn giao thông','giúp cho','mọi người','đi lại','an toàn.'], ['Đèn giao thông giúp cho mọi người đi lại an toàn.']],
+      [['Trong lớp','bạn Hà','hay','giúp đỡ','các bạn.'], ['Trong lớp bạn Hà hay giúp đỡ các bạn.']],
+      [['Các bác','nông dân','đang','chăm chỉ','làm việc.'], ['Các bác nông dân đang chăm chỉ làm việc.', 'Các bác nông dân đang làm việc chăm chỉ.']],
+      [['Bạn bè','cần','giúp đỡ','nhau','trong hoạn nạn.'], ['Bạn bè cần giúp đỡ nhau trong hoạn nạn.']],
+      [['Con công','múa','xòe','cánh','rất đẹp.'], ['Con công múa xòe cánh rất đẹp.']],
+      [['Mùa hè','hoa phượng','nở','đỏ rực.'], ['Mùa hè hoa phượng nở đỏ rực.']],
+      [['Những hàng','cây xanh','che bóng','con đường.'], ['Những hàng cây xanh che bóng con đường.']],
+      [['Bé Lan','đọc sách','rất','chăm chỉ.'], ['Bé Lan đọc sách rất chăm chỉ.', 'Bé Lan rất chăm chỉ đọc sách.']],
+      [['Mùa xuân','trăm hoa','đua','nở.'], ['Mùa xuân trăm hoa đua nở.']],
+      [['Bầu trời','hôm nay','rất','trong xanh.'], ['Bầu trời hôm nay rất trong xanh.']],
+      [['Bầy chim','ríu rít','hót vang','trên cành.'], ['Bầy chim ríu rít hót vang trên cành.']],
+      [['Em','giúp mẹ','quét nhà','sạch sẽ.'], ['Em giúp mẹ quét nhà sạch sẽ.']],
+      [['Cô giáo','dạy','chúng em','nhiều điều hay.'], ['Cô giáo dạy chúng em nhiều điều hay.']],
+      [['Cả nhà','em','cùng','gói bánh chưng.'], ['Cả nhà em cùng gói bánh chưng.']],
+      [['Lớp học','của','chúng em','luôn sạch sẽ.'], ['Lớp học của chúng em luôn sạch sẽ.']],
+      [['Em','rất','yêu quý','ông bà.'], ['Em rất yêu quý ông bà.']]
+    ].map(([tiles, accepts], i) => ({
+      uid: `d8_${i}`, type: 'order', badge: `Xếp Câu (${tiles.length} thẻ)`,
+      prompt: 'Bé hãy chạm các thẻ để đưa lên, hoặc kéo các thẻ màu cam qua lại để xếp thành câu hoàn chỉnh nhé!',
+      tiles, accepts, canonical: accepts[0],
+      promptSpeech: 'Bé hãy đọc các thẻ từ dưới đây và sắp xếp lại thành một câu hoàn chỉnh nhé!',
+      answerSpeech: accepts[0],
+      explain: `Câu đúng: "${accepts[0]}"`
+    }));
+
+    // ĐẢO 9: 20 Tranh SVG × 3 Cấp Độ (Nhìn Hình Đặt Câu)
+    const D9_SCENES = [
+      { id:1, who:'Bé trai và ông', what:'mời bánh bao', where:'ở nhà', correct:'Bé lễ phép mời ông ăn bánh bao.', wrong:['Bé đang đá bóng ngoài sân.','Ông đang đi siêu thị mua rau.'], p1:['Bé','Cô giáo','Chú mèo'], a1:'Bé', p2:['mời ông ăn','đang tưới','đang vẽ'], a2:'mời ông ăn', p3:['bánh bao.','cây bàng.','bức tranh.'], a3:'bánh bao.', keys:['ông','bánh','mời','biếu','bé'], sample:'Bé lễ phép đưa bánh bao mời ông ăn.' },
+      { id:2, who:'Hai ông cháu', what:'ngồi ghế bập bênh', where:'trong nhà', correct:'Hai ông cháu ngồi chơi trên ghế bập bênh.', wrong:['Hai ông cháu đang đi bơi ở biển.','Bé đang lau cửa kính một mình.'], p1:['Hai ông cháu','Các bạn nhỏ','Mẹ và bé'], a1:'Hai ông cháu', p2:['ngồi chơi','đang chạy','đang hát'], a2:'ngồi chơi', p3:['trên ghế bập bênh.','ngoài sân trường.','trong siêu thị.'], a3:'trên ghế bập bênh.', keys:['ông','cháu','ghế','ngồi'], sample:'Hai ông cháu ngồi trên ghế bập bênh rất vui vẻ.' },
+      { id:3, who:'Mẹ và bé gái', what:'chơi xích đu', where:'ở công viên', correct:'Mẹ đưa bé đi chơi xích đu ở công viên.', wrong:['Mẹ và bé đang gói bánh chưng.','Bé đang ngồi viết bài trong lớp.'], p1:['Mẹ đưa bé','Bà đưa bé','Ông đưa bé'], a1:'Mẹ đưa bé', p2:['đi chơi xích đu','đi câu cá','đi học bài'], a2:'đi chơi xích đu', p3:['ở công viên.','trong phòng ngủ.','ngoài biển.'], a3:'ở công viên.', keys:['mẹ','bé','xích đu','công viên','chơi'], sample:'Mẹ đưa bé ra công viên chơi xích đu.' },
+      { id:4, who:'Bà và cháu gái', what:'đọc sách', where:'trên ghế', correct:'Bà ngồi đọc sách cho bé nghe.', wrong:['Bà đang nấu cơm trong bếp.','Bé đang chơi đá bóng với bạn.'], p1:['Bà','Cô giáo','Bố'], a1:'Bà', p2:['ngồi đọc sách','đang tưới cây','đang quét nhà'], a2:'ngồi đọc sách', p3:['cho bé nghe.','ở sở thú.','ngoài đường.'], a3:'cho bé nghe.', keys:['bà','sách','đọc','truyện','bé'], sample:'Bà ngồi đọc sách cho cháu gái nghe.' },
+      { id:5, who:'Hai anh em', what:'lau cửa kính', where:'ở nhà', correct:'Hai anh em cùng nhau lau cửa kính sạch bóng.', wrong:['Hai anh em đang chơi xúc cát.','Hai anh em đang đi siêu thị.'], p1:['Hai anh em','Hai ông cháu','Cô giáo'], a1:'Hai anh em', p2:['cùng nhau lau','cùng nhau ăn','cùng nhau vẽ'], a2:'cùng nhau lau', p3:['cửa kính sạch bóng.','bánh chưng.','bức tranh.'], a3:'cửa kính sạch bóng.', keys:['lau','cửa','kính','anh','em'], sample:'Hai anh em giúp bố mẹ lau cửa kính thật sạch.' },
+      { id:6, who:'Bé trai và bà', what:'tặng bó hoa', where:'ở nhà', correct:'Bé vui vẻ tặng bà một bó hoa tươi thắm.', wrong:['Bé đang chơi bập bênh với bạn.','Bà đang ngồi xem ti vi.'], p1:['Bé','Chú mèo','Bác nông dân'], a1:'Bé', p2:['vui vẻ tặng bà','đang hái','đang vẽ'], a2:'vui vẻ tặng bà', p3:['một bó hoa tươi.','một quả bóng.','một quyển vở.'], a3:'một bó hoa tươi.', keys:['bà','hoa','tặng','bé'], sample:'Bé tặng cho bà một bó hoa thật đẹp.' },
+      { id:7, who:'Chị và em bé', what:'dắt tay qua đường', where:'trên vạch kẻ', correct:'Chị dắt tay em đi qua đường đúng vạch kẻ.', wrong:['Chị và em đang ngồi đọc sách.','Mẹ và bé đang đi siêu thị.'], p1:['Chị','Bà','Ông'], a1:'Chị', p2:['dắt tay em','cho em ăn','kể chuyện cho em'], a2:'dắt tay em', p3:['đi qua đường.','trong vườn.','ở lớp học.'], a3:'đi qua đường.', keys:['đường','qua','dắt','chị','mẹ','bé'], sample:'Chị dắt tay em đi qua đường thật an toàn.' },
+      { id:8, who:'Các bạn nhỏ', what:'ca hát và chơi nhạc', where:'cùng nhau', correct:'Các bạn nhỏ cùng nhau ca hát rất vui vẻ.', wrong:['Các bạn nhỏ đang ngồi làm bài tập.','Các bạn nhỏ đang chơi đá bóng.'], p1:['Các bạn nhỏ','Cả nhà em','Hai ông cháu'], a1:'Các bạn nhỏ', p2:['cùng nhau ca hát','cùng nhau ngủ','cùng nhau bơi'], a2:'cùng nhau ca hát', p3:['rất vui vẻ.','trên bầu trời.','dưới dòng sông.'], a3:'rất vui vẻ.', keys:['hát','nhạc','đàn','bạn','vui'], sample:'Các bạn nhỏ cùng nhau đánh đàn và ca hát vui vẻ.' },
+      { id:9, who:'Hai bạn học sinh', what:'ngồi học bài', where:'trong lớp', correct:'Hai bạn nhỏ đang chăm chỉ ngồi học bài.', wrong:['Hai bạn nhỏ đang chơi xích đu.','Hai bạn nhỏ đang tưới cây.'], p1:['Hai bạn nhỏ','Ông và bà','Chú mèo'], a1:'Hai bạn nhỏ', p2:['đang chăm chỉ','đang chạy nhanh','đang bơi lội'], a2:'đang chăm chỉ', p3:['ngồi học bài.','chơi đá bóng.','gói bánh chưng.'], a3:'ngồi học bài.', keys:['học','bài','viết','bạn','lớp'], sample:'Hai bạn học sinh đang chăm chỉ học bài trong lớp.' },
+      { id:10, who:'Cô giáo và các bạn', what:'đánh đàn và hát', where:'trên bãi cỏ', correct:'Cô giáo đánh đàn cho các bạn nhỏ cùng hát.', wrong:['Cô giáo đang viết chữ lên bảng.','Các bạn nhỏ đang đi siêu thị.'], p1:['Cô giáo','Bác nông dân','Chú sóc'], a1:'Cô giáo', p2:['đánh đàn','nấu cơm','lau cửa kính'], a2:'đánh đàn', p3:['cho các bạn hát.','trong nhà bếp.','ngoài sở thú.'], a3:'cho các bạn hát.', keys:['cô','đàn','hát','bạn'], sample:'Cô giáo đánh đàn cho các bạn nhỏ vui vẻ ca hát.' },
+      { id:11, who:'Hai bạn nhỏ', what:'cùng đọc sách', where:'bên nhau', correct:'Hai bạn nhỏ cùng nhau đọc sách rất chăm chú.', wrong:['Hai bạn nhỏ đang chơi bập bênh.','Hai bạn nhỏ đang lau cửa kính.'], p1:['Hai bạn nhỏ','Mẹ và bé','Bố và em'], a1:'Hai bạn nhỏ', p2:['cùng nhau đọc sách','cùng nhau đá bóng','cùng nhau đi chợ'], a2:'cùng nhau đọc sách', p3:['rất chăm chú.','ngoài công viên.','trên mặt biển.'], a3:'rất chăm chú.', keys:['đọc','sách','truyện','bạn'], sample:'Hai bạn nhỏ đang cùng nhau đọc một quyển sách hay.' },
+      { id:12, who:'Gia đình bé', what:'đi tham quan', where:'ở sở thú', correct:'Gia đình bé vui vẻ đi tham quan sở thú.', wrong:['Gia đình bé đang ăn cơm ở nhà.','Bé đang ngồi học bài một mình.'], p1:['Gia đình bé','Cô giáo','Đàn chim'], a1:'Gia đình bé', p2:['đi tham quan','đang nấu cơm','đang tập thể dục'], a2:'đi tham quan', p3:['sở thú.','lớp học.','nhà bếp.'], a3:'sở thú.', keys:['sở thú','gia đình','voi','sư tử','chơi'], sample:'Cuối tuần, cả gia đình bé cùng nhau đi tham quan sở thú.' },
+      { id:13, who:'Bé gái và người lạ', what:'không nhận quà', where:'trên đường', correct:'Bé không nhận quà của người lạ.', wrong:['Bé vui vẻ tặng hoa cho bà.','Bé đang chơi đá bóng với bạn.'], p1:['Bé','Bà','Cô giáo'], a1:'Bé', p2:['không nhận quà','đang mời bánh','đang đọc sách'], a2:'không nhận quà', p3:['của người lạ.','của ông bà.','trong lớp học.'], a3:'của người lạ.', keys:['không','người lạ','quà','nhận'], sample:'Bé ngoan không nhận quà từ người lạ.' },
+      { id:14, who:'Hai bạn nam', what:'chơi đá bóng', where:'ngoài sân', correct:'Hai bạn nhỏ đang vui vẻ chơi đá bóng.', wrong:['Hai bạn nhỏ đang ngồi vẽ tranh.','Hai bạn nhỏ đang đọc sách.'], p1:['Hai bạn nhỏ','Hai ông cháu','Mẹ và bé'], a1:'Hai bạn nhỏ', p2:['đang chơi','đang lau','đang tưới'], a2:'đang chơi', p3:['đá bóng.','cửa kính.','bánh chưng.'], a3:'đá bóng.', keys:['bóng','đá','chơi','bạn'], sample:'Hai bạn nhỏ đang hăng say chơi đá bóng ngoài sân.' },
+      { id:15, who:'Hai bạn nhỏ', what:'chơi bập bênh', where:'ở sân chơi', correct:'Hai bạn nhỏ vui vẻ chơi bập bênh cùng nhau.', wrong:['Hai bạn nhỏ đang đi siêu thị.','Hai bạn nhỏ đang gói bánh chưng.'], p1:['Hai bạn nhỏ','Cả nhà em','Bà và bé'], a1:'Hai bạn nhỏ', p2:['vui vẻ chơi','đang học','đang nấu'], a2:'vui vẻ chơi', p3:['bập bênh.','bài tập.','cơm tối.'], a3:'bập bênh.', keys:['bập bênh','chơi','bạn'], sample:'Hai bạn nhỏ đang chơi bập bênh rất vui vẻ.' },
+      { id:16, who:'Hai bạn nhỏ', what:'vẽ tranh', where:'cùng nhau', correct:'Hai bạn nhỏ cùng nhau vẽ một bức tranh rất đẹp.', wrong:['Hai bạn nhỏ đang chơi đá bóng.','Hai bạn nhỏ đang qua đường.'], p1:['Hai bạn nhỏ','Ông và cháu','Mẹ và bé'], a1:'Hai bạn nhỏ', p2:['cùng nhau vẽ','cùng nhau ăn','cùng nhau lau'], a2:'cùng nhau vẽ', p3:['bức tranh đẹp.','bánh bao.','cửa kính.'], a3:'bức tranh đẹp.', keys:['vẽ','tranh','hoa','bạn'], sample:'Hai bạn nhỏ đang vui vẻ vẽ tranh cùng nhau.' },
+      { id:17, who:'Hai bạn nhỏ', what:'chơi xúc cát', where:'trong hố cát', correct:'Hai bạn nhỏ đang vui vẻ chơi xúc cát.', wrong:['Hai bạn nhỏ đang ngồi học bài.','Hai bạn nhỏ đang hát múa.'], p1:['Hai bạn nhỏ','Cô giáo','Bà ngoại'], a1:'Hai bạn nhỏ', p2:['đang vui vẻ','đang giảng','đang nấu'], a2:'đang vui vẻ', p3:['chơi xúc cát.','bài trên bảng.','bữa cơm tối.'], a3:'chơi xúc cát.', keys:['cát','chơi','xúc','bạn'], sample:'Hai bạn nhỏ cùng nhau chơi xúc cát rất vui.' },
+      { id:18, who:'Mẹ và bé', what:'đi mua sắm', where:'trong siêu thị', correct:'Mẹ dẫn bé đi siêu thị mua đồ ăn.', wrong:['Mẹ dẫn bé đi chơi xích đu.','Mẹ đang kể chuyện cho bé nghe.'], p1:['Mẹ dẫn bé','Ông dẫn bé','Cô giáo'], a1:'Mẹ dẫn bé', p2:['đi siêu thị','đi câu cá','đi đá bóng'], a2:'đi siêu thị', p3:['mua đồ ăn.','ngoài công viên.','trong sân trường.'], a3:'mua đồ ăn.', keys:['mẹ','bé','siêu thị','mua'], sample:'Chủ nhật, mẹ dẫn bé đi siêu thị mua sắm.' },
+      { id:19, who:'Bé nhỏ', what:'tưới cây', where:'trong vườn', correct:'Bé chăm chỉ tưới cây trong vườn.', wrong:['Bé đang chơi bập bênh.','Bé đang ngồi xem sách.'], p1:['Bé','Chú mèo','Đàn chim'], a1:'Bé', p2:['chăm chỉ tưới cây','đang đi học','đang đánh đàn'], a2:'chăm chỉ tưới cây', p3:['trong vườn.','trên bầu trời.','trong siêu thị.'], a3:'trong vườn.', keys:['tưới','cây','vườn','hoa','bé'], sample:'Bé chăm chỉ tưới nước cho cây hoa trong vườn.' },
+      { id:20, who:'Cả gia đình', what:'gói bánh chưng', where:'ngày Tết', correct:'Cả nhà quây quần gói bánh chưng đón Tết.', wrong:['Cả nhà đang đi tham quan sở thú.','Các bạn đang tập thể dục.'], p1:['Cả nhà','Hai bạn nhỏ','Cô giáo'], a1:'Cả nhà', p2:['quây quần gói','đang chơi','đang vẽ'], a2:'quây quần gói', p3:['bánh chưng đón Tết.','xích đu.','bức tranh.'], a3:'bánh chưng đón Tết.', keys:['bánh chưng','gói','tết','nhà'], sample:'Ngày cuối năm, cả nhà em cùng nhau gói bánh chưng.' }
+    ];
+
+    // ĐẢO 10: 24 Nghe – Viết Chính Tả (Ghép tiếng có kéo thả sắp xếp lại)
+    const D10_ITEMS = [
+      'buổi sáng', 'hoa xoan', 'chim khuyên', 'ngôi trường', 'con suối', 'khu vườn',
+      'hoa phượng', 'quyển sách', 'quả bưởi', 'gói bánh chưng', 'bầu trời xanh', 'chăm chỉ học bài',
+      'cây bàng sân trường', 'mặt biển xanh biếc', 'đèn giao thông', 'chú sóc nâu',
+      'hoa cúc vàng', 'cánh đồng lúa', 'ông bà yêu quý', 'vâng lời bố mẹ',
+      'giúp đỡ bạn bè', 'mùa xuân tươi đẹp', 'bàn tay bé xíu', 'rộng mênh mông'
+    ].map((target, i) => {
+      const answer = target.split(' ');
+      const distractors = ['cá', 'mây', 'hoa', 'em', 'vui', 'xanh', 'đẹp', 'đi'];
+      const extra = distractors.filter(d => !answer.includes(d)).slice(0, 2);
+      return {
+        uid: `d10_${i}`, type: 'dictation', badge: 'Nghe – Viết Chính Tả',
+        target, pool: [...answer, ...extra], answer,
+        prompt: 'Bé hãy bấm "🔊 Nghe cô đọc chính tả" rồi chạm hoặc kéo thả các thẻ để ghép đúng nhé!',
+        promptSpeech: target, answerSpeech: target,
+        explain: `Viết đúng là: "${target}"`
+      };
+    });
+
+    // ĐẢO 11: 12 Bộ Nối Vế Câu (36 câu ghép từ đề thi chuẩn)
+    const D11_ITEMS = [
+      ['Mùa xuân về', [['Bầu trời','trong và xanh hơn.'],['Cây cối','đâm chồi nảy lộc.'],['Bầy chim','ríu rít hót vang.']]],
+      ['Giúp mẹ', [['Mẹ ra vườn hái rau,','bé cầm rổ cho mẹ.'],['Mẹ ngồi xếp áo quần,','bé ngồi cạnh xếp cùng.'],['Mẹ vào bếp nấu cơm,','bé nhặt rau cho mẹ.']]],
+      ['Gói bánh chưng', [['Bố','dọn bàn ghế lấy chỗ ngồi gói bánh.'],['Mẹ','chuẩn bị nếp, thịt, đỗ, lá chuối.'],['Ông','khéo léo gói bánh hình vuông.']]],
+      ['Dì Mai', [['Dì Mai','là giáo viên mầm non.'],['Chim chích bông','là loài chim nhỏ, có lông màu xanh.'],['Chủ nhật,','bé sang nhà dì Mai chơi.']]],
+      ['Bé Hà đi Hồ Tây', [['Dì Năm','là y tá xã.'],['Bé Hà','mê kem ly.'],['Thứ bảy,','dì Năm đưa bé ra Hồ Tây.']]],
+      ['Vườn nhà bà', [['Sau nhà bà ngoại','có một khu vườn nhỏ.'],['Dưới gốc cây bưởi','có khóm hoa mười giờ đỏ thắm.'],['Cuối tuần, Nam','về thăm bà và giúp bà tưới cây.']]],
+      ['Chú sóc biết sẻ chia', [['Sóc Nâu','chia một nửa giỏ hạt dẻ cho bạn.'],['Nhím Con','cảm động và rối rít cảm ơn bạn.'],['Mùa thu đến,','rừng cây đầy hạt dẻ chín thơm.']]],
+      ['Cây bàng sân trường', [['Mùa xuân,','cây bàng nảy chồi non xanh mướt.'],['Sang hè,','tán bàng xòe rộng như chiếc ô.'],['Đến mùa thu,','lá bàng chuyển sang màu đỏ thẫm.']]],
+      ['An toàn giao thông', [['Đèn đỏ bật lên,','mọi người dừng xe lại.'],['Đèn xanh bật lên,','mọi người tiếp tục đi.'],['Khi qua đường,','bé đi trên vạch kẻ trắng.']]],
+      ['Ở trường học', [['Cô giáo','dạy chúng em nhiều điều hay.'],['Trong giờ học,','chúng em chăm chú nghe giảng.'],['Giờ ra chơi,','các bạn vui vẻ nhảy dây, đá cầu.']]],
+      ['Bốn mùa tươi đẹp', [['Mùa xuân','ấm áp, trăm hoa đua nở.'],['Mùa hạ','có nắng vàng và hoa phượng đỏ.'],['Mùa đông','trời lạnh, bé mặc áo ấm.']]],
+      ['Bảo vệ môi trường', [['Chúng em','bỏ rác đúng nơi quy định.'],['Mọi người','cùng nhau trồng thêm cây xanh.'],['Bé luôn','giữ gìn lớp học sạch sẽ.']]]
+    ].map(([title, pairs], i) => ({
+      uid: `d11_${i}`, type: 'match', badge: `Nối Câu: ${title}`,
+      prompt: `Chạm vế câu bên trái rồi chạm vế phù hợp bên phải (${title}):`,
+      promptSpeech: 'Bé hãy nối vế câu bên trái với vế bên phải cho đúng ý nhé!',
+      answerSpeech: 'Hoan hô bé! Bé đã nối đúng tất cả các câu rồi!',
+      pairs: pairs.map(([l, r]) => ({ left: l, right: r }))
+    }));
+
+    // ĐẢO 12: 12 Bài Đọc Hiểu × 3 Câu = 36 Câu Hỏi
+    const D12_PASSAGES = [
+      { title:'Hoa cúc vàng', text:'Suốt cả mùa đông, nắng đi đâu miết. Trời đắp chăn bông, còn cây chịu rét. Sớm nay nở hết, đầy sân cúc vàng. Thấy mùa xuân đẹp, nắng lại về chăng?', qs:[['Bài thơ nói đến loài hoa nào?','Hoa cúc vàng',['Hoa hồng','Hoa cúc vàng','Hoa đào']],['Bài thơ nhắc đến những mùa nào?','Mùa đông và mùa xuân',['Chỉ mùa đông','Chỉ mùa xuân','Mùa đông và mùa xuân']],['Sớm nay hoa cúc vàng nở ở đâu?','Đầy sân',['Trong rừng','Đầy sân','Ngoài biển']]] },
+      { title:'Mùa xuân về', text:'Mùa xuân về, thời tiết bớt lạnh hơn. Bầu trời cũng trong và xanh hơn. Cây cối trong vườn thi nhau đâm chồi nảy lộc. Bầy chim lại ríu rít hót vang trên cành cây.', qs:[['Khi mùa xuân về, thời tiết thế nào?','Bớt lạnh hơn',['Lạnh buốt hơn','Bớt lạnh hơn','Nóng nực hơn']],['Cây cối trong vườn làm gì?','Đâm chồi nảy lộc',['Rụng hết lá','Đâm chồi nảy lộc','Héo úa']],['Bầy chim làm gì trên cành cây?','Ríu rít hót vang',['Đi ngủ','Ríu rít hót vang','Làm tổ dưới đất']]] },
+      { title:'Giúp mẹ', text:'Hôm nay là chủ nhật, bé được nghỉ ở nhà. Bé không đi chơi mà ở nhà giúp mẹ. Mẹ ra vườn hái rau, bé cầm rổ cho mẹ. Mẹ ngồi xếp áo quần, bé ngồi cạnh xếp cùng. Mẹ khen: "Con gái của mẹ giỏi quá!".', qs:[['Bé được nghỉ ở nhà vào ngày nào?','Chủ nhật',['Thứ hai','Thứ tư','Chủ nhật']],['Khi mẹ ra vườn hái rau, bé làm gì?','Cầm rổ cho mẹ',['Đi ngủ','Cầm rổ cho mẹ','Xem ti vi']],['Xong việc, mẹ đã khen bé thế nào?','Con gái của mẹ giỏi quá!',['Con đi chơi đi!','Con gái của mẹ giỏi quá!','Con đọc sách đi!']]] },
+      { title:'Gói bánh chưng', text:'Ngày cuối năm, bé cùng cả nhà gói bánh chưng. Bố dọn bàn ghế lấy chỗ ngồi. Mẹ chuẩn bị nếp, thịt, đỗ, lá chuối xanh. Ông khéo léo gói từng chiếc bánh hình vuông. Tuy vất vả nhưng ai cũng vui vẻ.', qs:[['Cả nhà gói bánh chưng vào dịp nào?','Ngày cuối năm',['Ngày khai giảng','Ngày cuối năm','Ngày Trung thu']],['Ai là người khéo léo gói bánh hình vuông?','Ông',['Ông','Em bé','Chú mèo']],['Mọi người trong nhà cảm thấy thế nào?','Rất vui vẻ',['Rất buồn','Rất vui vẻ','Rất giận']]] },
+      { title:'Dì Mai', text:'Chủ nhật, bé và các bạn sang nhà dì Mai chơi. Dì Mai là giáo viên mầm non. Hôm nay, dì kể cho mọi người nghe chuyện về chú chim chích bông có lông màu xanh, thích bắt sâu trong vườn.', qs:[['Dì Mai làm nghề gì?','Giáo viên mầm non',['Bác sĩ','Giáo viên mầm non','Nông dân']],['Hôm nay dì Mai kể chuyện về loài chim nào?','Chim chích bông',['Chim đại bàng','Chim chích bông','Chim công']],['Chim chích bông có ích vì điều gì?','Thích tìm bắt sâu',['Biết bơi dưới biển','Thích tìm bắt sâu','Biết cày ruộng']]] },
+      { title:'Chia kẹo', text:'Hôm nay là buổi liên hoan cuối năm. Cô giáo phát cho mỗi bạn một túi kẹo ngon lành. Bé không ăn ngay mà cho vào cặp mang về nhà chia cho ông, bà, bố, mẹ cùng ăn.', qs:[['Cô giáo phát túi kẹo vào dịp nào?','Buổi liên hoan cuối năm',['Buổi tập thể dục','Buổi liên hoan cuối năm','Ngày đầu năm']],['Vì sao bé không ăn kẹo ngay?','Vì bé muốn mang về chia cho cả nhà',['Vì bé không thích ăn kẹo','Vì bé muốn mang về chia cho cả nhà','Vì bé bị đau răng']],['Qua câu chuyện, bạn nhỏ là người thế nào?','Rất ngoan và biết yêu thương gia đình',['Rất ích kỷ','Rất ngoan và biết yêu thương gia đình','Rất lười biếng']]] },
+      { title:'Vườn nhà bà', text:'Sau nhà bà ngoại có một khu vườn nhỏ. Bà trồng rất nhiều cây ăn quả như cam, bưởi, chuối và nhãn. Dưới gốc cây bưởi có mấy khóm hoa mười giờ đỏ thắm. Cuối tuần, Nam về thăm và giúp bà tưới cây.', qs:[['Khu vườn nhỏ nằm ở đâu?','Sau nhà bà ngoại',['Trước nhà bà ngoại','Sau nhà bà ngoại','Bên cạnh trường học']],['Dưới gốc cây bưởi, bà trồng hoa gì?','Hoa mười giờ đỏ thắm',['Hoa cúc vàng','Hoa mười giờ đỏ thắm','Hoa sen hồng']],['Cuối tuần, Nam về thăm bà và làm gì?','Giúp bà tưới cây',['Đi câu cá','Giúp bà tưới cây','Chơi đá bóng']]] },
+      { title:'Cây bàng sân trường', text:'Giữa sân trường em có một cây bàng rất lớn. Mùa xuân, cây nảy chồi non xanh mướt. Sang hè, tán bàng xòe rộng như chiếc ô khổng lồ che mát cho chúng em vui chơi. Đến mùa thu, lá bàng chuyển sang màu đỏ thẫm.', qs:[['Cây bàng nằm ở đâu?','Giữa sân trường',['Ngoài bờ biển','Giữa sân trường','Trong phòng học']],['Vào mùa hè, tán bàng được ví như cái gì?','Chiếc ô khổng lồ',['Ngôi nhà nhỏ','Chiếc ô khổng lồ','Đám mây trắng']],['Đến mùa thu, lá bàng có màu gì?','Màu đỏ thẫm',['Màu xanh biếc','Màu đỏ thẫm','Màu tím']]] },
+      { title:'Chú sóc biết sẻ chia', text:'Mùa thu đến, Sóc Nâu chăm chỉ nhặt đầy một giỏ hạt dẻ. Trên đường về, Sóc Nâu gặp Nhím Con bị đau chân không kiếm thức ăn được. Sóc Nâu liền tặng bạn một nửa giỏ hạt dẻ và dìu bạn về nhà.', qs:[['Sóc Nâu đi nhặt hạt dẻ vào mùa nào?','Mùa thu',['Mùa xuân','Mùa thu','Mùa hè']],['Vì sao Nhím Con ngồi buồn bã?','Vì bị đau chân không kiếm ăn được',['Vì bị lạc đường','Vì bị đau chân không kiếm ăn được','Vì trời đổ mưa']],['Sóc Nâu đã làm gì để giúp Nhím Con?','Tặng bạn một nửa giỏ hạt dẻ và dìu bạn về nhà',['Chạy thật nhanh về nhà','Tặng bạn một nửa giỏ hạt dẻ và dìu bạn về nhà','Đi ngủ luôn']]] },
+      { title:'Biển quê em', text:'Buổi sớm, mặt biển phẳng lặng và xanh biếc. Mặt trời từ từ nhô lên từ phía chân trời. Từng đoàn thuyền đánh cá nối đuôi nhau ra khơi mang theo niềm vui của ngư dân.', qs:[['Buổi sớm, mặt biển trông thế nào?','Phẳng lặng và xanh biếc',['Đen kịt và sóng lớn','Phẳng lặng và xanh biếc','Vàng rực']],['Mặt trời nhô lên từ đâu?','Từ phía chân trời',['Từ trong khu rừng','Từ phía chân trời','Từ sân trường']],['Từng đoàn thuyền đánh cá đang đi đâu?','Ra khơi',['Lên núi','Ra khơi','Vào rừng']]] },
+      { title:'Đôi bàn tay bé', text:'Đôi bàn tay bé xíu, lại siêng năng nhất nhà. Hết xâu kim cho bà, lại nhặt rau giúp mẹ. Chăm tưới cây cho ông, là áo quần cho bố.', qs:[['Bài thơ nói về đôi bàn tay của ai?','Đôi bàn tay của bé',['Đôi bàn tay của mẹ','Đôi bàn tay của bé','Đôi bàn tay của bố']],['Bé đã giúp bà việc gì?','Xâu kim cho bà',['Quét sân','Xâu kim cho bà','Nấu cơm']],['Bé đã giúp ông việc gì?','Tưới cây cho ông',['Tưới cây cho ông','Đi chợ','Đọc báo']]] },
+      { title:'Bé Hà đi Hồ Tây', text:'Dì Năm là y tá xã. Bé Hà là con của dì Năm. Năm nay bé Hà lên ba. Bé Hà mê kem ly. Thứ bảy, dì Năm đưa bé Hà ra Hồ Tây mua kem ly cho bé. Bé đưa hai tay ra: "Dạ mẹ, bé xin".', qs:[['Dì Năm làm nghề gì?','Y tá xã',['Cô giáo','Y tá xã','Bác sĩ']],['Thứ bảy, dì Năm đưa bé Hà đi đâu?','Ra Hồ Tây',['Đi sở thú','Ra Hồ Tây','Đi siêu thị']],['Khi nhận kem ly, bé Hà nói gì?','Dạ mẹ, bé xin',['Bé không thích','Dạ mẹ, bé xin','Bé đi chơi đây']]] }
+    ];
+    const D12_ITEMS = [];
+    D12_PASSAGES.forEach((p, pi) => {
+      p.qs.forEach(([q, ans, opts], qi) => {
+        D12_ITEMS.push({
+          uid: `d12_${pi}_${qi}`, type: 'mcq', badge: `Đọc Hiểu: ${p.title}`,
+          passageTitle: p.title, passage: p.text,
+          prompt: q, promptSpeech: q, answerSpeech: ans,
+          options: opts, answerText: ans,
+          explain: `Đáp án đúng là: "${ans}".`
+        });
+      });
+    });
+
+    /* =========================================================================
+       7. DANH SÁCH 12 HÒN ĐẢO
+       ========================================================================= */
+    const ISLANDS = [
+      { id: 'd1', hk: 1, icon: '🫧', color: 'from-sky-400 to-cyan-500', title: 'Đảo 1: Âm & Vần Cơ Bản', sub: '30 câu nhận diện âm, vần trọng tâm lớp 1', items: D1_ITEMS },
+      { id: 'd2', hk: 1, icon: '🎵', color: 'from-teal-400 to-emerald-500', title: 'Đảo 2: Dấu Thanh Kỳ Diệu', sub: '30 câu luyện đủ 6 dấu thanh Tiếng Việt', items: D2_ITEMS },
+      { id: 'd3', hk: 1, icon: '🗝️', color: 'from-amber-400 to-orange-500', title: 'Đảo 3: Luật Chính Tả Vàng', sub: '36 câu phân biệt c/k, g/gh, ng/ngh', items: D3_ITEMS },
+      { id: 'd4', hk: 1, icon: '🧩', color: 'from-pink-400 to-rose-500', title: 'Đảo 4: Nối Tiếng & Ghép Hình', sub: '12 bộ (48 cặp) nối từ có nghĩa & nối hình', items: D4_ITEMS },
+      { id: 'd5', hk: 1, icon: '🐚', color: 'from-indigo-400 to-blue-600', title: 'Đảo 5: Chinh Phục Vần Khó', sub: '44 câu vần ai/ay, iên/iêm, inh/ich, iu/ưu...', items: D5_ITEMS },
+      { id: 'd6', hk: 1, icon: '🪼', color: 'from-violet-400 to-purple-600', title: 'Đảo 6: Phụ Âm Đầu Dễ Lẫn', sub: '36 câu ch/tr, s/x, l/n, r/d/gi chuẩn chính tả', items: D6_ITEMS },
+
+      { id: 'd7', hk: 2, isSentence: true, hot: true, icon: '✨', color: 'from-emerald-400 to-teal-600', title: 'Đảo 7: Điền Từ Hoàn Chỉnh Câu', sub: '40 câu luyện từ chỉ hoạt động, đặc điểm, sự vật', items: D7_ITEMS },
+      { id: 'd8', hk: 2, isSentence: true, hot: true, icon: '🌈', color: 'from-orange-400 to-pink-500', title: 'Đảo 8: Sắp Xếp Từ Thành Câu', sub: '36 câu (trọn bộ Cô Bích + mở rộng) kéo thả đổi chỗ', items: D8_ITEMS },
+      { id: 'd9', hk: 2, isSentence: true, hot: true, icon: '🎨', color: 'from-rose-500 to-amber-500', title: 'Đảo 9: Xưởng Tranh Đặt Câu', sub: '20 tranh SVG × 3 cấp độ (Chọn, Lắp 3 mảnh, Tự viết)', items: D9_SCENES, isPictureIsland: true },
+
+      { id: 'd10', hk: 2, icon: '✍️', color: 'from-cyan-500 to-blue-600', title: 'Đảo 10: Nghe – Viết Ghép Tiếng', sub: '24 câu nghe cô đọc chính tả & kéo thả ghép tiếng', items: D10_ITEMS },
+      { id: 'd11', hk: 2, icon: '🔗', color: 'from-fuchsia-500 to-purple-600', title: 'Đảo 11: Nối Vế Câu Thông Minh', sub: '12 bộ (36 câu ghép) từ các đề thi chuẩn lớp 1', items: D11_ITEMS },
+      { id: 'd12', hk: 2, icon: '🏰', color: 'from-blue-500 to-indigo-700', title: 'Đảo 12: Đọc Hiểu Truyện & Thơ', sub: '12 bài đọc chuẩn × 3 câu hỏi = 36 câu đọc hiểu', items: D12_ITEMS }
+    ];
+
+    /* =========================================================================
+       8. ĐIỀU HƯỚNG BẢN ĐỒ & KHỞI CHẠY MÀN CHƠI
+       ========================================================================= */
+    let currentTab = 'hk1';
+    let pendingIslandId = null;
+    let selectedCount = 5;
+    let selectedPicMode = 1;
+    let activeSession = null;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function smartSelect(items, count, uidFn = q => q.uid) {
+      const unmastered = shuffle(items.filter(it => !saveData.mastered[uidFn(it)]));
+      const mastered = shuffle(items.filter(it => saveData.mastered[uidFn(it)]));
+      const combined = [...unmastered, ...mastered];
+      return combined.slice(0, Math.min(count, combined.length));
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-child-name').textContent = saveData.childName || 'Bé Yêu';
+      document.getElementById('hud-stars').textContent = saveData.goldStars || 0;
+      document.getElementById('btn-mute').textContent = saveData.muted ? '🔇' : '🔊';
+      const slowBtn = document.getElementById('btn-slow-toggle');
+      if (slowBtn) {
+        slowBtn.textContent = saveData.slowRead ? 'Đang bật 🐢' : 'Tắt';
+        slowBtn.className = `btn-3d ${saveData.slowRead ? 'btn-emerald' : 'btn-white'} rounded-xl px-4 py-1.5 font-black text-xs`;
+      }
+    }
+
+    function showScreen(name) {
+      ['map', 'play', 'result'].forEach(s => {
+        document.getElementById(`screen-${s}`).classList.toggle('hidden', s !== name);
+      });
+      document.getElementById('btn-home').classList.toggle('hidden', name === 'map');
+      document.getElementById('hud-progress-wrap').classList.toggle('hidden', name !== 'play');
+      document.getElementById('turtle-bar').classList.toggle('hidden', name === 'result');
+    }
+
+    function goHome() {
+      SFX.pop();
+      NaturalFemaleVoiceEngine.stop();
+      activeSession = null;
+      showScreen('map');
+      renderMap();
+    }
+
+    function switchTab(tab) {
+      SFX.pop();
+      currentTab = tab;
+      const map = { hk1: 'btn-cyan', hk2: 'btn-emerald', sentences: 'btn-coral', exam: 'btn-purple' };
+      ['hk1', 'hk2', 'sentences', 'exam'].forEach(t => {
+        const el = document.getElementById(`tab-${t}`);
+        el.className = `btn-3d ${t === tab ? map[t] : 'btn-white'} flex-1 ${t === 'sentences' ? 'min-w-[155px] flex items-center justify-center gap-1' : 'min-w-[140px]'} rounded-2xl py-2 px-2.5 font-black text-xs sm:text-sm`;
+      });
+      renderMap();
+    }
+
+    function renderMap() {
+      const grid = document.getElementById('island-grid');
+      grid.innerHTML = '';
+
+      if (currentTab === 'exam') {
+        [1, 2].forEach(hk => {
+          const best = saveData.bestExams[hk];
+          const card = document.createElement('button');
+          card.onclick = () => startExam(hk);
+          card.className = `btn-3d rounded-3xl p-4 text-left flex items-center gap-3 text-white shadow-lg ${hk === 1 ? 'bg-gradient-to-br from-rose-500 to-orange-500 border-b-4 border-rose-800' : 'bg-gradient-to-br from-purple-600 to-indigo-600 border-b-4 border-indigo-900'}`;
+          card.innerHTML = `
+            <div class="w-14 h-14 shrink-0 rounded-2xl bg-white/20 flex items-center justify-center text-3xl border-2 border-white/50">🏆</div>
+            <div class="flex-1 min-w-0">
+              <div class="font-black text-sm sm:text-base">Thi Thử Đề Chuẩn HK${hk}</div>
+              <div class="text-[11px] font-bold opacity-95 mt-0.5">10 câu tổng hợp mọi kỹ năng • Nhận Bằng Khen</div>
+              <div class="mt-1.5 inline-block bg-white/25 px-2.5 py-0.5 rounded-full text-[11px] font-black">
+                ${best !== null ? `Cao nhất: ${best}/10 điểm` : 'Chưa thi • Thử ngay ➔'}
+              </div>
+            </div>`;
+          grid.appendChild(card);
+        });
+
+        const shopCard = document.createElement('button');
+        shopCard.onclick = () => openShop();
+        shopCard.className = 'btn-3d rounded-3xl p-4 text-left flex items-center gap-3 text-amber-950 shadow-lg bg-gradient-to-br from-amber-300 to-yellow-400 border-b-4 border-amber-600';
+        shopCard.innerHTML = `
+          <div class="w-14 h-14 shrink-0 rounded-2xl bg-white/45 flex items-center justify-center text-3xl border-2 border-white">👕</div>
+          <div class="flex-1 min-w-0">
+            <div class="font-black text-sm sm:text-base">Tủ Đồ Bé Rùa Biển</div>
+            <div class="text-[11px] font-bold opacity-90 mt-0.5">Dùng Sao Vàng ⭐ mở khóa 6 phụ kiện dễ thương!</div>
+            <div class="mt-1.5 inline-block bg-white/60 px-2.5 py-0.5 rounded-full text-[11px] font-black">
+              Hiện có: ${saveData.goldStars} ⭐ • Mở Tủ Đồ ➔
+            </div>
+          </div>`;
+        grid.appendChild(shopCard);
+        return;
+      }
+
+      const list = currentTab === 'hk1'
+        ? ISLANDS.filter(i => i.hk === 1)
+        : currentTab === 'hk2'
+          ? ISLANDS.filter(i => i.hk === 2)
+          : ISLANDS.filter(i => i.isSentence);
+
+      list.forEach(isl => {
+        const starCount = saveData.islandStars[isl.id] || 0;
+        const starsHtml = [1, 2, 3].map(n => `<span class="${n <= starCount ? '' : 'opacity-25 grayscale'}">⭐</span>`).join('');
+        const masteredCount = isl.isPictureIsland
+          ? isl.items.filter(s => saveData.mastered[`d9_1_${s.id}`] || saveData.mastered[`d9_2_${s.id}`] || saveData.mastered[`d9_3_${s.id}`]).length
+          : isl.items.filter(q => saveData.mastered[q.uid]).length;
+
+        const card = document.createElement('button');
+        card.onclick = () => openLaunchModal(isl.id);
+        card.className = 'btn-3d ocean-card rounded-3xl p-3.5 text-left flex items-center gap-3 hover:brightness-105';
+        card.innerHTML = `
+          <div class="w-14 h-14 shrink-0 rounded-2xl bg-gradient-to-br ${isl.color} flex items-center justify-center text-3xl shadow-md border-2 border-white">
+            ${isl.icon}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="font-black text-sky-900 text-sm leading-snug truncate">${isl.title}</span>
+              ${isl.hot ? '<span class="shrink-0 bg-rose-100 text-rose-600 text-[10px] font-black px-1.5 py-0.5 rounded-full">HOT</span>' : ''}
+            </div>
+            <div class="text-[11px] font-bold text-sky-600 mt-0.5 line-clamp-2">${isl.sub}</div>
+            <div class="flex items-center justify-between mt-1.5">
+              <div class="text-sm">${starsHtml}</div>
+              <span class="bg-sky-100 text-sky-800 font-black text-[10px] px-2 py-0.5 rounded-full">
+                ${masteredCount}/${isl.items.length} câu
+              </span>
+            </div>
+          </div>`;
+        grid.appendChild(card);
+      });
+    }
+
+    function openLaunchModal(islandId) {
+      SFX.pop();
+      pendingIslandId = islandId;
+      const isl = ISLANDS.find(i => i.id === islandId);
+      document.getElementById('launch-icon').textContent = isl.icon;
+      document.getElementById('launch-title').textContent = isl.title;
+      document.getElementById('launch-sub').textContent = isl.sub;
+      document.getElementById('launch-pic-modes').classList.toggle('hidden', !isl.isPictureIsland);
+      selectCount(selectedCount);
+      if (isl.isPictureIsland) selectPicMode(selectedPicMode);
+      const done = isl.isPictureIsland
+        ? isl.items.filter(s => saveData.mastered[`d9_${selectedPicMode}_${s.id}`]).length
+        : isl.items.filter(q => saveData.mastered[q.uid]).length;
+      document.getElementById('launch-mastery').textContent = `Đã thành thạo ${done}/${isl.items.length} câu (tự ưu tiên câu mới chưa làm!)`;
+      document.getElementById('modal-launch').classList.remove('hidden');
+    }
+
+    function selectCount(n) {
+      SFX.pop();
+      selectedCount = n;
+      [5, 10, 999].forEach(c => {
+        const el = document.getElementById(`cnt-${c}`);
+        el.className = `btn-3d ${c === n ? 'btn-cyan' : 'btn-white'} rounded-2xl py-2 font-black text-xs sm:text-sm`;
+      });
+    }
+
+    function selectPicMode(m) {
+      SFX.pop();
+      selectedPicMode = m;
+      [1, 2, 3].forEach(k => {
+        const el = document.getElementById(`pm-${k}`);
+        el.className = `btn-3d ${k === m ? 'btn-cyan' : 'btn-white'} rounded-2xl p-3 text-left`;
+      });
+    }
+
+    function confirmLaunchIsland() {
+      SFX.pop();
+      closeModal('modal-launch');
+      const isl = ISLANDS.find(i => i.id === pendingIslandId);
+      let questions = [];
+      if (isl.isPictureIsland) {
+        const picked = smartSelect(isl.items, selectedCount, s => `d9_${selectedPicMode}_${s.id}`);
+        questions = picked.map(s => ({
+          uid: `d9_${selectedPicMode}_${s.id}`,
+          type: `pic${selectedPicMode}`,
+          badge: selectedPicMode === 1 ? 'Cấp 1: Chọn Câu Đúng Tranh' : (selectedPicMode === 2 ? 'Cấp 2: Lắp Khung Câu 3 Mảnh' : 'Cấp 3: Bé Tự Đặt Câu'),
+          scene: s,
+          promptSpeech: 'Bé hãy quan sát kỹ bức tranh: Trong tranh có ai? Đang làm gì? Ở đâu? Hãy chọn hoặc đặt một câu thật hay nhé!',
+          answerSpeech: s.correct
+        }));
+      } else {
+        questions = smartSelect(isl.items, selectedCount);
+      }
+      activeSession = { mode: 'island', id: isl.id, title: isl.title, questions, qIndex: 0, score: 0, streak: 0, locked: false, wrongCount: 0, scoredThisQ: false, skillLog: [] };
+      showScreen('play');
+      renderQuestion();
+    }
+
+    function startExam(hk) {
+      SFX.pop();
+      const pick = (arr, n) => shuffle(arr).slice(0, n);
+      const sPic = pick(D9_SCENES, 1)[0];
+      const picQ = {
+        uid: `ex_pic_${sPic.id}`, type: hk === 1 ? 'pic1' : 'pic2',
+        badge: hk === 1 ? 'Nhìn Hình Chọn Câu' : 'Nhìn Hình Lắp Câu',
+        scene: sPic,
+        promptSpeech: 'Bé hãy quan sát kỹ bức tranh và chọn câu đúng nhất nhé!',
+        answerSpeech: sPic.correct
+      };
+      const qs = hk === 1
+        ? [...pick(D1_ITEMS, 2), ...pick(D2_ITEMS, 1), ...pick(D3_ITEMS, 2), ...pick(D5_ITEMS, 2), ...pick(D8_ITEMS, 1), picQ, ...pick(D12_ITEMS, 1)]
+        : [...pick(D3_ITEMS, 1), ...pick(D6_ITEMS, 2), ...pick(D7_ITEMS, 2), ...pick(D8_ITEMS, 2), picQ, ...pick(D10_ITEMS, 1), ...pick(D12_ITEMS, 1)];
+      activeSession = { mode: 'exam', examHk: hk, title: `Thi Thử Đề Chuẩn Học Kỳ ${hk}`, questions: qs, qIndex: 0, score: 0, streak: 0, locked: false, wrongCount: 0, scoredThisQ: false, skillLog: [] };
+      showScreen('play');
+      renderQuestion();
+    }
+
+    function replayCurrent() {
+      SFX.pop();
+      if (!activeSession) return goHome();
+      if (activeSession.mode === 'exam') startExam(activeSession.examHk);
+      else { pendingIslandId = activeSession.id; confirmLaunchIsland(); }
+    }
+
+    /* =========================================================================
+       9. RENDER CÂU HỎI + DRAG-TO-REORDER BẰNG POINTER EVENTS (SIÊU MƯỢT)
+       ========================================================================= */
+    function speakCurrentQuestion() {
+      if (!activeSession) return;
+      const q = activeSession.questions[activeSession.qIndex];
+      speakVi(q.promptSpeech || q.prompt || '');
+    }
+    function speakCurrentPassage() {
+      if (!activeSession) return;
+      const q = activeSession.questions[activeSession.qIndex];
+      if (q && q.passage) speakVi(q.passage);
+    }
+    function speakCurrentAnswer() {
+      if (!activeSession) return;
+      const q = activeSession.questions[activeSession.qIndex];
+      if (q && q.answerSpeech) speakVi(q.answerSpeech);
+    }
+
+    function renderQuestion() {
+      const s = activeSession;
+      const q = s.questions[s.qIndex];
+      s.locked = false;
+      s.wrongCount = 0;
+      s.scoredThisQ = false;
+
+      document.getElementById('hud-stage-name').textContent = s.title;
+      document.getElementById('hud-q-counter').textContent = `Câu ${s.qIndex + 1}/${s.questions.length}`;
+      document.getElementById('hud-progress-bar').style.width = `${Math.max(8, (s.qIndex / s.questions.length) * 100)}%`;
+      document.getElementById('q-badge').textContent = q.badge || 'Tiếng Việt Lớp 1';
+
+      const speakLabel = document.getElementById('btn-speak-label');
+      if (q.type === 'dictation') speakLabel.textContent = 'Nghe cô đọc chính tả';
+      else if (q.passage) speakLabel.textContent = 'Nghe câu hỏi';
+      else speakLabel.textContent = 'Nghe đề bài';
+
+      const stEl = document.getElementById('streak-badge');
+      if (s.streak >= 2) { stEl.textContent = `🔥 x${s.streak}`; stEl.classList.remove('hidden'); }
+      else stEl.classList.add('hidden');
+
+      document.getElementById('feedback-bar').classList.add('hidden');
+      document.getElementById('btn-speak-answer').classList.add('hidden');
+      document.getElementById('btn-reveal-answer').classList.add('hidden');
+
+      const body = document.getElementById('q-body');
+      body.innerHTML = '';
+
+      if (q.passage) {
+        const pBox = document.createElement('div');
+        pBox.className = 'bg-amber-50 border-2 border-amber-200 rounded-2xl p-3 text-sky-950 text-sm sm:text-base leading-relaxed font-bold';
+        pBox.innerHTML = `
+          <div class="flex items-center justify-between mb-1 gap-2">
+            <span class="font-black text-amber-800">📖 ${q.passageTitle}</span>
+            <button onclick="speakCurrentPassage()" class="btn-3d btn-amber rounded-xl px-3 py-1 text-xs font-black">🔊 Nghe bài đọc</button>
+          </div>
+          <p>${q.passage}</p>`;
+        body.appendChild(pBox);
+      }
+
+      if (q.type === 'mcq' || q.type === 'fill') renderMCQorFill(body, q);
+      else if (q.type === 'match') renderMatch(body, q);
+      else if (q.type === 'order') renderDraggableChipsTask(body, q, false);
+      else if (q.type === 'dictation') renderDraggableChipsTask(body, q, true);
+      else if (q.type === 'pic1') renderPic1(body, q);
+      else if (q.type === 'pic2') renderPic2(body, q);
+      else if (q.type === 'pic3') renderPic3(body, q);
+    }
+
+    function renderMCQorFill(body, q) {
+      const top = document.createElement('div');
+      top.className = 'text-center space-y-1.5';
+      if (q.emoji) top.innerHTML += `<div class="text-5xl sm:text-6xl">${q.emoji}</div>`;
+      const mainText = q.type === 'fill' ? q.sentence.replace('___', '<span class="inline-block px-3 mx-1 border-b-4 border-amber-500 text-amber-600 font-black">______</span>') : q.prompt;
+      top.innerHTML += `<div class="text-lg sm:text-xl font-black text-sky-950 leading-snug">${mainText}</div>`;
+      if (q.hint) top.innerHTML += `<div class="inline-block bg-amber-100 text-amber-900 text-xs font-extrabold px-3 py-1 rounded-full">💡 ${q.hint}</div>`;
+      body.appendChild(top);
+
+      const grid = document.createElement('div');
+      grid.className = `grid ${q.options.length <= 2 ? 'grid-cols-2 max-w-md mx-auto w-full' : 'grid-cols-2'} gap-2.5`;
+      shuffle(q.options).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn-3d btn-white rounded-2xl p-3.5 font-black text-base sm:text-lg text-center';
+        btn.textContent = opt;
+        btn.onclick = () => {
+          if (activeSession.locked) return;
+          activeSession.locked = true;
+          const isRight = (opt === q.answerText);
+          if (isRight) btn.classList.add('ans-correct');
+          else {
+            btn.classList.add('ans-wrong', 'animate-shake');
+            Array.from(grid.children).forEach(b => { if (b.textContent === q.answerText) b.classList.add('ans-correct'); });
+          }
+          handleAnswer(isRight, q.explain);
+        };
+        grid.appendChild(btn);
+      });
+      body.appendChild(grid);
+    }
+
+    function renderMatch(body, q) {
+      body.innerHTML = `<div class="text-center font-black text-sky-950 text-base sm:text-lg">${q.prompt}</div>`;
+      const wrap = document.createElement('div');
+      wrap.className = 'grid grid-cols-2 gap-3';
+      const leftCol = document.createElement('div'); leftCol.className = 'flex flex-col gap-2';
+      const rightCol = document.createElement('div'); rightCol.className = 'flex flex-col gap-2';
+      wrap.append(leftCol, rightCol);
+      body.appendChild(wrap);
+
+      let selLeft = null, matched = 0;
+      const leftItems = shuffle(q.pairs.map((p, idx) => ({ idx, text: p.left })));
+      const rightItems = shuffle(q.pairs.map((p, idx) => ({ idx, text: p.right })));
+
+      leftItems.forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d btn-white rounded-2xl p-3 font-black text-sm sm:text-base';
+        b.textContent = item.text;
+        b.onclick = () => {
+          if (b.disabled || activeSession.locked) return;
+          SFX.pop();
+          Array.from(leftCol.children).forEach(x => x.classList.remove('ans-selected'));
+          b.classList.add('ans-selected');
+          selLeft = { idx: item.idx, el: b };
+        };
+        leftCol.appendChild(b);
+      });
+
+      rightItems.forEach(item => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d btn-white rounded-2xl p-3 font-black text-sm sm:text-base';
+        b.textContent = item.text;
+        b.onclick = () => {
+          if (b.disabled || !selLeft || activeSession.locked) return;
+          if (selLeft.idx === item.idx) {
+            SFX.correct();
+            selLeft.el.classList.remove('ans-selected');
+            selLeft.el.classList.add('ans-correct');
+            selLeft.el.disabled = true;
+            b.classList.add('ans-correct');
+            b.disabled = true;
+            selLeft = null;
+            matched++;
+            if (matched === q.pairs.length) {
+              activeSession.locked = true;
+              handleAnswer(true, 'Bé đã nối đúng tất cả các cặp rồi!');
+            }
+          } else {
+            SFX.wrong();
+            b.classList.add('ans-wrong', 'animate-shake');
+            setTimeout(() => b.classList.remove('ans-wrong', 'animate-shake'), 380);
+          }
+        };
+        rightCol.appendChild(b);
+      });
+    }
+
+    /* =========================================================================
+       TÍNH NĂNG TRỌNG TÂM: XẾP CÂU & NGHE-VIẾT GHÉP TIẾNG VỚI KÉO THẢ ĐỔI CHỖ
+       - KHÔNG CÓ NÚT "↺ Xếp lại"
+       - Pointer Events (pointerdown/move/up/cancel) mượt 100% Mobile & Windows
+       - KHÔNG KHÓA khi xếp sai: bé kéo sửa trực tiếp rồi bấm Kiểm tra lại!
+       ========================================================================= */
+    function renderDraggableChipsTask(body, q, isDictation) {
+      const header = document.createElement('div');
+      header.className = 'text-center font-black text-sky-950 text-base sm:text-lg';
+      header.textContent = q.prompt;
+      body.appendChild(header);
+
+      // Khung đáp án (nơi chứa các thẻ màu cam có thể kéo thả đổi chỗ)
+      const answerZone = document.createElement('div');
+      answerZone.className = 'min-h-[72px] bg-sky-50 border-2 border-dashed border-sky-400 rounded-2xl p-3 flex flex-wrap items-center justify-center gap-2 transition-colors';
+      body.appendChild(answerZone);
+
+      // Dòng hướng dẫn ngắn gọn dễ thương ngay dưới khung câu
+      const guide = document.createElement('div');
+      guide.className = 'text-center text-xs font-extrabold text-sky-700';
+      guide.textContent = '👆 Chạm thẻ bên dưới để đưa lên • ✋ Kéo các thẻ màu cam qua lại để đổi chỗ!';
+      body.appendChild(guide);
+
+      // Khay thẻ từ bên dưới
+      const poolZone = document.createElement('div');
+      poolZone.className = 'flex flex-wrap items-center justify-center gap-2 py-1';
+      body.appendChild(poolZone);
+
+      // Dữ liệu trạng thái
+      const sourceWords = isDictation ? q.pool : q.tiles;
+      let pool = shuffle(sourceWords.map((text, idx) => ({ id: idx, text })));
+      let chosen = [];
+
+      // Hàng nút hành động (CHỈ CÒN GỢI Ý TỪ ĐẦU + KIỂM TRA, BỎ HOÀN TOÀN NÚT XẾP LẠI)
+      const actions = document.createElement('div');
+      actions.className = 'flex flex-wrap items-center justify-center gap-2.5 pt-1';
+
+      if (!isDictation) {
+        const hintBtn = document.createElement('button');
+        hintBtn.className = 'btn-3d btn-amber rounded-2xl px-4 py-2 font-black text-xs sm:text-sm';
+        hintBtn.textContent = '💡 Gợi ý từ đầu';
+        hintBtn.onclick = () => {
+          SFX.pop();
+          const firstWord = q.tiles[0];
+          const inPoolIdx = pool.findIndex(x => x.text === firstWord);
+          if (inPoolIdx >= 0) {
+            const [item] = pool.splice(inPoolIdx, 1);
+            chosen.unshift(item);
+            renderZones();
+          } else {
+            const inChosenIdx = chosen.findIndex(x => x.text === firstWord);
+            if (inChosenIdx > 0) {
+              const [item] = chosen.splice(inChosenIdx, 1);
+              chosen.unshift(item);
+              renderZones();
+            }
+          }
+          showTurtleSpeech(`Gợi ý: Từ đầu tiên là "${firstWord}" nhé! 💡`);
+        };
+        actions.appendChild(hintBtn);
+      }
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'btn-3d btn-emerald rounded-2xl px-6 py-2 font-black text-sm sm:text-base';
+      checkBtn.textContent = '✓ Kiểm tra';
+      checkBtn.onclick = () => {
+        if (chosen.length === 0) {
+          showTurtleSpeech('Bé hãy chạm các thẻ bên dưới để xếp lên khung trước nhé! 🐢');
+          return;
+        }
+        const raw = chosen.map(c => c.text).join(' ').replace(/\s+/g, ' ').trim();
+        const norm = str => str.toLowerCase().replace(/[.,!?]/g, '').trim();
+        const isRight = isDictation
+          ? norm(raw) === norm(q.target)
+          : q.accepts.some(a => norm(a) === norm(raw));
+
+        if (isRight) {
+          // Đúng -> Ăn mừng rực rỡ!
+          answerZone.classList.remove('border-sky-400', 'border-rose-400');
+          answerZone.classList.add('border-emerald-400', 'bg-emerald-50');
+          handleAnswer(true, q.explain, true);
+        } else {
+          // Sai -> KHÔNG KHÓA khung thẻ và KHÔNG KHÓA nút Kiểm tra!
+          activeSession.wrongCount++;
+          answerZone.classList.add('animate-shake', 'border-rose-400');
+          setTimeout(() => answerZone.classList.remove('animate-shake'), 350);
+          handleSoftWrongReorder(q.explain);
+        }
+      };
+      actions.appendChild(checkBtn);
+      body.appendChild(actions);
+
+      // Hàm gắn Pointer Events kéo thả đổi chỗ mượt mà cho từng thẻ màu cam
+      function attachDragHandlers(chipEl, idx) {
+        chipEl.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          const startX = e.clientX;
+          const startY = e.clientY;
+          let isDragging = false;
+          let ghost = null;
+          let currentIdx = idx;
+
+          const onMove = (ev) => {
+            const dx = ev.clientX - startX;
+            const dy = ev.clientY - startY;
+
+            if (!isDragging && Math.hypot(dx, dy) > 6) {
+              isDragging = true;
+              SFX.pop();
+              ghost = chipEl.cloneNode(true);
+              ghost.classList.add('drag-ghost');
+              ghost.style.width = `${chipEl.offsetWidth}px`;
+              ghost.style.height = `${chipEl.offsetHeight}px`;
+              ghost.style.left = `${ev.clientX}px`;
+              ghost.style.top = `${ev.clientY}px`;
+              document.body.appendChild(ghost);
+              chipEl.classList.add('reorder-placeholder');
+            }
+
+            if (isDragging && ghost) {
+              ghost.style.left = `${ev.clientX}px`;
+              ghost.style.top = `${ev.clientY}px`;
+
+              // Tính khoảng cách tâm tới tất cả các thẻ trong answerZone để hoán đổi/chèn live
+              const siblings = Array.from(answerZone.querySelectorAll('.reorder-chip'));
+              let targetIdx = currentIdx;
+              let minDist = Infinity;
+
+              siblings.forEach((sib, sIdx) => {
+                const r = sib.getBoundingClientRect();
+                const cx = r.left + r.width / 2;
+                const cy = r.top + r.height / 2;
+                const dist = Math.hypot(ev.clientX - cx, ev.clientY - cy);
+                if (dist < minDist) {
+                  minDist = dist;
+                  targetIdx = sIdx;
+                }
+              });
+
+              if (targetIdx !== currentIdx && minDist < 68) {
+                const [moved] = chosen.splice(currentIdx, 1);
+                chosen.splice(targetIdx, 0, moved);
+                currentIdx = targetIdx;
+                SFX.swap();
+                renderZones(currentIdx);
+              }
+            }
+          };
+
+          const onUp = () => {
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+
+            if (ghost) {
+              ghost.remove();
+              ghost = null;
+            }
+            if (!isDragging) {
+              // Chỉ chạm nhẹ (<= 6px) -> trả thẻ về khay dưới
+              SFX.pop();
+              const [removed] = chosen.splice(currentIdx, 1);
+              if (removed) pool.push(removed);
+              renderZones();
+            } else {
+              // Kết thúc kéo -> cập nhật giao diện sạch đẹp
+              renderZones();
+            }
+          };
+
+          window.addEventListener('pointermove', onMove, { passive: false });
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
+        });
+      }
+
+      function renderZones(draggingIdx = -1) {
+        answerZone.innerHTML = '';
+        if (chosen.length === 0) {
+          answerZone.innerHTML = '<span class="text-sky-400 font-bold text-sm">Chạm các thẻ từ bên dưới để xếp câu vào đây...</span>';
+        } else {
+          chosen.forEach((item, idx) => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = `btn-3d btn-amber reorder-chip rounded-2xl px-3.5 py-2 font-black text-base sm:text-lg ${idx === draggingIdx ? 'reorder-placeholder' : ''}`;
+            chip.textContent = item.text;
+            attachDragHandlers(chip, idx);
+            answerZone.appendChild(chip);
+          });
+        }
+
+        poolZone.innerHTML = '';
+        pool.forEach((item, idx) => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'btn-3d btn-white rounded-2xl px-3.5 py-2 font-black text-base sm:text-lg';
+          chip.textContent = item.text;
+          chip.onclick = () => {
+            SFX.pop();
+            const [picked] = pool.splice(idx, 1);
+            chosen.push(picked);
+            renderZones();
+          };
+          poolZone.appendChild(chip);
+        });
+      }
+
+      renderZones();
+    }
+
+    // Xử lý phản hồi nhẹ nhàng khi xếp sai (KHÔNG khóa khung xếp câu!)
+    function handleSoftWrongReorder(explain) {
+      const s = activeSession;
+      const q = s.questions[s.qIndex];
+      s.streak = 0;
+      SFX.wrong();
+      animateTurtle('sad');
+
+      const fb = document.getElementById('feedback-bar');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+      fb.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+      document.getElementById('fb-icon').textContent = '🐢';
+
+      if (s.wrongCount === 1) {
+        document.getElementById('fb-title').textContent = 'Gần đúng rồi! Bé thử sửa lại nhé!';
+        document.getElementById('fb-desc').textContent = 'Bé hãy kéo các thẻ màu cam qua lại để xếp lại rồi bấm Kiểm tra nhé!';
+        document.getElementById('btn-reveal-answer').classList.remove('hidden');
+        document.getElementById('btn-speak-answer').classList.add('hidden');
+        showTurtleSpeech('Bé kéo các thẻ màu cam qua lại để đổi chỗ nhé! 💪');
+      } else {
+        document.getElementById('fb-title').textContent = 'Gần đúng rồi, cố lên nhé!';
+        document.getElementById('fb-desc').textContent = explain;
+        document.getElementById('btn-reveal-answer').classList.add('hidden');
+        if (q.answerSpeech) document.getElementById('btn-speak-answer').classList.remove('hidden');
+        showTurtleSpeech('Bé có thể kéo các thẻ khớp với câu đúng để luyện tay nhé! 🐢');
+      }
+
+      document.getElementById('btn-next-q').textContent =
+        (s.qIndex === s.questions.length - 1) ? 'Xem kết quả 🏆' : 'Tiếp theo ➔';
+    }
+
+    function revealCurrentAnswer() {
+      SFX.pop();
+      const s = activeSession;
+      if (!s) return;
+      const q = s.questions[s.qIndex];
+      document.getElementById('fb-desc').textContent = q.explain;
+      document.getElementById('btn-reveal-answer').classList.add('hidden');
+      if (q.answerSpeech) {
+        document.getElementById('btn-speak-answer').classList.remove('hidden');
+        speakVi(q.answerSpeech);
+      }
+    }
+
+    /* =========================================================================
+       ĐẢO 9: XƯỞNG TRANH ĐẶT CÂU (3 CẤP ĐỘ)
+       ========================================================================= */
+    function renderPic1(body, q) {
+      const s = q.scene;
+      body.innerHTML = `
+        <div class="flex flex-col items-center gap-2">
+          ${getSceneSVG(s.id)}
+          <div class="flex flex-wrap justify-center gap-1.5 text-[11px] font-black">
+            <span class="bg-sky-100 text-sky-800 px-2.5 py-0.5 rounded-full">👤 Ai? ${s.who}</span>
+            <span class="bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">⚡ Làm gì? ${s.what}</span>
+            <span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">📍 Ở đâu? ${s.where}</span>
+          </div>
+          <div class="font-black text-sky-950 text-sm sm:text-base">Bé hãy chọn câu đúng nhất với nội dung bức tranh:</div>
+        </div>`;
+      const list = document.createElement('div');
+      list.className = 'flex flex-col gap-2';
+      shuffle([s.correct, ...s.wrong]).forEach(opt => {
+        const b = document.createElement('button');
+        b.className = 'btn-3d btn-white rounded-2xl p-3 font-black text-sm sm:text-base text-left';
+        b.textContent = opt;
+        b.onclick = () => {
+          if (activeSession.locked) return;
+          activeSession.locked = true;
+          const isRight = (opt === s.correct);
+          if (isRight) b.classList.add('ans-correct');
+          else {
+            b.classList.add('ans-wrong', 'animate-shake');
+            Array.from(list.children).forEach(x => { if (x.textContent === s.correct) x.classList.add('ans-correct'); });
+          }
+          handleAnswer(isRight, `Câu đúng: "${s.correct}"`);
+        };
+        list.appendChild(b);
+      });
+      body.appendChild(list);
+    }
+
+    function renderPic2(body, q) {
+      const s = q.scene;
+      body.innerHTML = `<div class="flex flex-col items-center gap-1.5">${getSceneSVG(s.id)}<div class="font-black text-sky-950 text-sm sm:text-base">Lắp khung câu 3 mảnh: [AI?] + [LÀM GÌ?] + [Ở ĐÂU / CÁI GÌ?]</div></div>`;
+      let p1 = '', p2 = '', p3 = '';
+      const preview = document.createElement('div');
+      preview.className = 'bg-amber-50 border-2 border-amber-300 rounded-2xl p-2.5 text-center font-black text-sky-950 text-base';
+      const updatePreview = () => {
+        preview.textContent = `${p1 || '[ AI? ]'}  ${p2 || '[ LÀM GÌ? ]'}  ${p3 || '[ Ở ĐÂU? ]'}`;
+      };
+      updatePreview();
+      body.appendChild(preview);
+
+      const cols = document.createElement('div');
+      cols.className = 'grid grid-cols-1 sm:grid-cols-3 gap-2';
+      const makeCol = (title, arr, setter) => {
+        const c = document.createElement('div');
+        c.className = 'bg-sky-50 border-2 border-sky-200 rounded-2xl p-2 flex flex-col gap-1.5';
+        c.innerHTML = `<div class="text-center text-xs font-black text-sky-700">${title}</div>`;
+        shuffle(arr).forEach(val => {
+          const b = document.createElement('button');
+          b.className = 'btn-3d btn-white rounded-xl py-2 px-2 text-xs sm:text-sm font-black';
+          b.textContent = val;
+          b.onclick = () => {
+            if (activeSession.locked) return;
+            SFX.pop();
+            Array.from(c.querySelectorAll('button')).forEach(x => x.classList.remove('ans-selected'));
+            b.classList.add('ans-selected');
+            setter(val);
+            updatePreview();
+          };
+          c.appendChild(b);
+        });
+        return c;
+      };
+      cols.append(
+        makeCol('1️⃣ AI?', s.p1, v => p1 = v),
+        makeCol('2️⃣ LÀM GÌ?', s.p2, v => p2 = v),
+        makeCol('3️⃣ Ở ĐÂU / CÁI GÌ?', s.p3, v => p3 = v)
+      );
+      body.appendChild(cols);
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'btn-3d btn-emerald rounded-2xl py-2.5 px-6 font-black text-sm sm:text-base mx-auto';
+      checkBtn.textContent = '✓ Kiểm tra câu đã lắp';
+      checkBtn.onclick = () => {
+        if (activeSession.locked) return;
+        activeSession.locked = true;
+        const isRight = (p1 === s.a1 && p2 === s.a2 && p3 === s.a3);
+        handleAnswer(isRight, `Câu ghép chuẩn: "${s.a1} ${s.a2} ${s.a3}"`);
+      };
+      body.appendChild(checkBtn);
+    }
+
+    function renderPic3(body, q) {
+      const s = q.scene;
+      body.innerHTML = `
+        <div class="flex flex-col items-center gap-1.5">
+          ${getSceneSVG(s.id)}
+          <div class="font-black text-sky-950 text-sm sm:text-base text-center">Bé hãy tự viết (hoặc bấm 🎤 nói) 1 câu tả bức tranh nhé!</div>
+          <div class="text-[11px] font-bold text-sky-600">Gợi ý: ${s.who} • ${s.what} • ${s.where}</div>
+        </div>`;
+
+      const row = document.createElement('div');
+      row.className = 'flex gap-2';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = 'Ví dụ: Bé mời ông ăn bánh bao.';
+      inp.className = 'flex-1 rounded-2xl border-2 border-sky-300 px-3.5 py-2.5 font-extrabold text-sky-950 text-sm sm:text-base focus:outline-none focus:border-sky-500';
+      row.appendChild(inp);
+
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (SpeechRec) {
+        const micBtn = document.createElement('button');
+        micBtn.className = 'btn-3d btn-coral rounded-2xl px-3.5 py-2 font-black text-sm';
+        micBtn.textContent = '🎤 Nói';
+        micBtn.onclick = () => {
+          try {
+            const rec = new SpeechRec();
+            rec.lang = 'vi-VN';
+            micBtn.textContent = '🎙️ Đang nghe...';
+            rec.onresult = (ev) => {
+              let t = ev.results[0][0].transcript.trim();
+              if (t) {
+                t = t.charAt(0).toUpperCase() + t.slice(1);
+                if (!/[.!?]$/.test(t)) t += '.';
+                inp.value = t;
+              }
+              micBtn.textContent = '🎤 Nói';
+            };
+            rec.onerror = () => { micBtn.textContent = '🎤 Nói'; };
+            rec.onend = () => { micBtn.textContent = '🎤 Nói'; };
+            rec.start();
+          } catch (e) {}
+        };
+        row.appendChild(micBtn);
+      }
+      body.appendChild(row);
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'btn-3d btn-emerald rounded-2xl py-2.5 px-6 font-black text-sm sm:text-base mx-auto';
+      checkBtn.textContent = '✓ Chấm điểm câu của bé';
+      checkBtn.onclick = () => {
+        if (activeSession.locked) return;
+        const val = inp.value.trim();
+        if (val.length < 5) {
+          showTurtleSpeech('Bé hãy viết một câu dài hơn một chút nhé! ✍️');
+          return;
+        }
+        activeSession.locked = true;
+        const hasCap = /^[A-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚĂĐĨŨƠƯẠ-Ỹ]/.test(val);
+        const hasDot = /[.!?]$/.test(val);
+        const lower = val.toLowerCase();
+        const hasKey = s.keys.some(k => lower.includes(k));
+        const pts = (hasCap ? 1 : 0) + (hasDot ? 1 : 0) + (hasKey ? 1 : 0);
+        const detail = `${hasCap ? '✅' : '🔸'} Viết hoa đầu câu • ${hasDot ? '✅' : '🔸'} Dấu chấm cuối câu • ${hasKey ? '✅' : '🔸'} Đúng nội dung tranh. Câu mẫu: "${s.sample}"`;
+        handleAnswer(pts >= 2, detail);
+      };
+      body.appendChild(checkBtn);
+    }
+
+    /* =========================================================================
+       10. XỬ LÝ KẾT QUẢ TỪNG CÂU & TỔNG KẾT
+       ========================================================================= */
+    function handleAnswer(isCorrect, explain, keepUnlocked = false) {
+      const s = activeSession;
+      const q = s.questions[s.qIndex];
+      if (!s.scoredThisQ) {
+        s.scoredThisQ = true;
+        if (s.mode === 'exam') s.skillLog.push({ skill: q.badge, ok: isCorrect });
+        if (isCorrect) s.score++;
+      }
+
+      const fb = document.getElementById('feedback-bar');
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-300', 'text-emerald-900', 'bg-amber-50', 'border-amber-300', 'text-amber-900');
+      document.getElementById('btn-reveal-answer').classList.add('hidden');
+
+      if (isCorrect) {
+        s.streak++;
+        if (q.uid) { saveData.mastered[q.uid] = true; persistSave(); }
+        SFX.correct();
+        animateTurtle('happy');
+        fb.classList.add('bg-emerald-50', 'border-emerald-300', 'text-emerald-900');
+        document.getElementById('fb-icon').textContent = '🌟';
+        const praises = ['Tuyệt vời quá!', 'Bé giỏi lắm!', 'Chính xác rồi!', 'Xuất sắc luôn!'];
+        document.getElementById('fb-title').textContent = praises[Math.floor(Math.random() * praises.length)];
+        document.getElementById('fb-desc').textContent = explain || 'Bé trả lời rất đúng!';
+        showTurtleSpeech('Hoan hô bé! Đúng rồi đó! 🎉');
+        if (q.answerSpeech) setTimeout(() => speakVi(q.answerSpeech), 250);
+      } else {
+        s.streak = 0;
+        SFX.wrong();
+        animateTurtle('sad');
+        fb.classList.add('bg-amber-50', 'border-amber-300', 'text-amber-900');
+        document.getElementById('fb-icon').textContent = '🐢';
+        document.getElementById('fb-title').textContent = 'Gần đúng rồi, cố lên nhé!';
+        document.getElementById('fb-desc').textContent = explain || 'Bé ghi nhớ để lần sau làm thật tốt nhé!';
+        showTurtleSpeech('Không sao đâu, Rùa Biển cổ vũ bé nhé! 💪');
+      }
+
+      if (q.answerSpeech) document.getElementById('btn-speak-answer').classList.remove('hidden');
+      document.getElementById('btn-next-q').textContent =
+        (s.qIndex === s.questions.length - 1) ? 'Xem kết quả 🏆' : 'Tiếp theo ➔';
+    }
+
+    function nextQuestion() {
+      SFX.pop();
+      NaturalFemaleVoiceEngine.stop();
+      const s = activeSession;
+      if (!s) return;
+      s.qIndex++;
+      if (s.qIndex >= s.questions.length) finishSession();
+      else renderQuestion();
+    }
+
+    function finishSession() {
+      const s = activeSession;
+      const total = s.questions.length;
+      const ratio = s.score / total;
+      const stars = ratio >= 0.9 ? 3 : (ratio >= 0.6 ? 2 : 1);
+      const earned = s.score * 3 + (stars === 3 ? 10 : 0);
+
+      saveData.goldStars += earned;
+      if (s.mode === 'island') {
+        if (stars > (saveData.islandStars[s.id] || 0)) saveData.islandStars[s.id] = stars;
+      } else if (s.mode === 'exam') {
+        const sc10 = Math.round(ratio * 10);
+        if (saveData.bestExams[s.examHk] === null || sc10 > saveData.bestExams[s.examHk]) {
+          saveData.bestExams[s.examHk] = sc10;
+        }
+      }
+      persistSave();
+      SFX.win();
+      spawnConfetti();
+
+      document.getElementById('res-title').textContent = stars === 3 ? 'Xuất Sắc Quá Bé Ơi!' : 'Hoàn Thành Rất Tốt!';
+      document.getElementById('res-subtitle').textContent = `${s.title} • Đúng ${s.score}/${total} câu`;
+      document.getElementById('res-earned-stars').textContent = earned;
+      document.getElementById('res-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= stars ? '' : 'opacity-25 grayscale'}">⭐</span>`).join('');
+
+      const certBox = document.getElementById('certificate-box');
+      const bkBox = document.getElementById('exam-breakdown');
+      const printBtn = document.getElementById('btn-print-cert');
+
+      if (s.mode === 'exam') {
+        const sc10 = Math.round(ratio * 10);
+        certBox.classList.remove('hidden');
+        bkBox.classList.remove('hidden');
+        printBtn.classList.remove('hidden');
+        document.getElementById('cert-child-name').textContent = saveData.childName || 'Bé Yêu';
+        document.getElementById('cert-exam-name').textContent = s.title;
+        document.getElementById('cert-score').textContent = `${sc10} / 10 điểm`;
+        document.getElementById('cert-remark').textContent =
+          sc10 >= 9 ? 'Con nắm rất chắc kiến thức Tiếng Việt lớp 1!' :
+          sc10 >= 7 ? 'Con làm bài tốt lắm, luyện thêm chút nữa để đạt 10 điểm nhé!' :
+          'Con rất chăm chỉ, hãy ôn lại các kỹ năng bên dưới nhé!';
+        document.getElementById('cert-date').textContent = `Ngày ${new Date().toLocaleDateString('vi-VN')}`;
+        bkBox.innerHTML = `<div class="font-black text-sky-900 mb-1">📊 Chi tiết kỹ năng:</div>` +
+          s.skillLog.map(item => `<div class="flex justify-between font-bold ${item.ok ? 'text-emerald-700' : 'text-rose-600'}"><span>${item.skill}</span><span>${item.ok ? '✅ Đạt' : '🔸 Cần ôn thêm'}</span></div>`).join('');
+      } else {
+        certBox.classList.add('hidden');
+        bkBox.classList.add('hidden');
+        printBtn.classList.add('hidden');
+      }
+      showScreen('result');
+    }
+
+    /* =========================================================================
+       11. CÀI ĐẶT GIỌNG CÔ, TỦ ĐỒ, TÊN BÉ & GÓC PHỤ HUYNH
+       ========================================================================= */
+    function toggleMute() {
+      saveData.muted = !saveData.muted;
+      if (saveData.muted) NaturalFemaleVoiceEngine.stop();
+      persistSave();
+    }
+
+    function toggleSlowRead() {
+      saveData.slowRead = !saveData.slowRead;
+      SFX.pop();
+      persistSave();
+    }
+
+    function openVoiceModal() {
+      SFX.pop();
+      document.getElementById('voice-mode-select').value = saveData.voiceMode || 'online_hd';
+      document.getElementById('input-fpt-key').value = saveData.fptKey || '';
+      document.getElementById('input-fpt-voice').value = saveData.fptVoice || 'lannhi';
+      document.getElementById('input-gemini-key').value = saveData.geminiKey || '';
+      onVoiceModeChange();
+      updateHUD();
+      document.getElementById('modal-voice').classList.remove('hidden');
+    }
+
+    function onVoiceModeChange() {
+      const v = document.getElementById('voice-mode-select').value;
+      document.getElementById('voice-fpt-wrap').classList.toggle('hidden', v !== 'fpt_south');
+      document.getElementById('voice-gemini-wrap').classList.toggle('hidden', v !== 'gemini_tts');
+    }
+
+    function saveVoiceSettingsAndTest() {
+      SFX.pop();
+      saveData.voiceMode = document.getElementById('voice-mode-select').value;
+      saveData.fptKey = document.getElementById('input-fpt-key').value.trim();
+      saveData.fptVoice = document.getElementById('input-fpt-voice').value;
+      saveData.geminiKey = document.getElementById('input-gemini-key').value.trim();
+      persistSave();
+      speakVi(`Xin chào ${saveData.childName}! Cô là cô giáo Rùa Biển, cùng bé học Tiếng Việt lớp một thật vui nhé!`);
+    }
+
+    function openShop() {
+      SFX.pop();
+      const grid = document.getElementById('shop-grid');
+      grid.innerHTML = '';
+      SHOP_ITEMS.forEach(item => {
+        const owned = saveData.unlockedItems.includes(item.id);
+        const equipped = saveData.equippedItems.includes(item.id);
+        const canBuy = saveData.goldStars >= item.price;
+
+        const card = document.createElement('div');
+        card.className = 'bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex flex-col items-center text-center gap-1';
+        card.innerHTML = `
+          <div class="text-4xl">${item.emoji}</div>
+          <div class="font-black text-sky-900 text-xs sm:text-sm">${item.name}</div>
+          <div class="text-[11px] font-bold text-sky-600 flex-1">${item.desc}</div>`;
+        const btn = document.createElement('button');
+        if (!owned) {
+          btn.className = `w-full btn-3d ${canBuy ? 'btn-amber' : 'btn-white'} rounded-xl py-1.5 text-xs font-black mt-1`;
+          btn.textContent = `Mua • ${item.price} ⭐`;
+          btn.disabled = !canBuy;
+          btn.onclick = () => {
+            if (saveData.goldStars < item.price) return;
+            saveData.goldStars -= item.price;
+            saveData.unlockedItems.push(item.id);
+            saveData.equippedItems.push(item.id);
+            SFX.correct();
+            persistSave();
+            animateTurtle('happy');
+            openShop();
+          };
+        } else {
+          btn.className = `w-full btn-3d ${equipped ? 'btn-emerald' : 'btn-cyan'} rounded-xl py-1.5 text-xs font-black mt-1`;
+          btn.textContent = equipped ? '✓ Đang mặc (Tháo)' : 'Mặc lên Rùa';
+          btn.onclick = () => {
+            SFX.pop();
+            if (equipped) saveData.equippedItems = saveData.equippedItems.filter(x => x !== item.id);
+            else { saveData.equippedItems.push(item.id); animateTurtle('happy'); }
+            persistSave();
+            openShop();
+          };
+        }
+        card.appendChild(btn);
+        grid.appendChild(card);
+      });
+      document.getElementById('modal-shop').classList.remove('hidden');
+    }
+
+    function openNameModal() {
+      SFX.pop();
+      document.getElementById('input-child-name').value = saveData.childName || '';
+      document.getElementById('modal-name').classList.remove('hidden');
+    }
+    function saveChildName() {
+      SFX.pop();
+      saveData.childName = document.getElementById('input-child-name').value.trim() || 'Bé Yêu';
+      persistSave();
+      closeModal('modal-name');
+      showTurtleSpeech(`Chào ${saveData.childName}! Chúc bé học thật vui nhé! 🐢`);
+    }
+
+    function openSettings() {
+      SFX.pop();
+      document.getElementById('stat-stars').textContent = saveData.goldStars;
+      document.getElementById('stat-mastered').textContent = Object.keys(saveData.mastered).length;
+      document.getElementById('stat-ex1').textContent = saveData.bestExams[1] !== null ? `${saveData.bestExams[1]}/10` : 'Chưa thi';
+      document.getElementById('stat-ex2').textContent = saveData.bestExams[2] !== null ? `${saveData.bestExams[2]}/10` : 'Chưa thi';
+      document.getElementById('reset-confirm-box').classList.add('hidden');
+      document.getElementById('modal-settings').classList.remove('hidden');
+    }
+    function confirmResetProgress() {
+      SFX.pop();
+      saveData = JSON.parse(JSON.stringify(defaultSave));
+      persistSave();
+      closeModal('modal-settings');
+      goHome();
+      showTurtleSpeech('Đã đặt lại tiến độ! Bắt đầu hành trình mới nhé! 🐢');
+    }
+    function closeModal(id) {
+      SFX.pop();
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    window.onload = function () {
+      NaturalFemaleVoiceEngine.init();
+      updateHUD();
+      syncTurtleAccessories();
+      renderMap();
+      showTurtleSpeech(`Chào ${saveData.childName}! Chọn một hòn đảo để chơi cùng Rùa Biển nhé! 🐢`);
+    };
+  </script>
+</body>
+</html>
