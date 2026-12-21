@@ -13,7 +13,7 @@
   <!-- Tải font bất đồng bộ (không bao giờ chặn hiển thị trên iPhone) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Quicksand:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Quicksand:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
   <style>
     /* === INLINE TAILWIND UTILITIES (100% OFFLINE — ZERO CDN BLOCKING ON iOS) === */
@@ -757,10 +757,279 @@
     .nice-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
     .nice-scroll::-webkit-scrollbar-thumb { background: rgba(14, 165, 233, 0.45); border-radius: 9999px; }
 
+    /* === BẰNG KHEN CHUYÊN NGHIỆP & CHUẨN IN A4 NGANG === */
+    .cert-frame {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(ellipse at 50% 42%, #ffffff 0%, #fffdf4 58%, #fef3c7 100%);
+      border: 4px solid #b45309;
+      border-radius: 16px;
+      padding: 10px;
+      box-shadow: 0 12px 30px rgba(146, 64, 14, 0.22), inset 0 0 0 2px #fde68a;
+      color: #1e293b;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .cert-inner {
+      position: relative;
+      border: 2px solid #d97706;
+      border-radius: 10px;
+      padding: 20px 18px 18px;
+      background:
+        radial-gradient(circle at 50% 50%, rgba(251, 191, 36, 0.06) 0%, rgba(255, 255, 255, 0) 68%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .cert-inner::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border: 1px dashed rgba(217, 119, 6, 0.45);
+      border-radius: 7px;
+      pointer-events: none;
+    }
+    .cert-corner {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .cert-corner-tl { top: 6px; left: 6px; }
+    .cert-corner-tr { top: 6px; right: 6px; transform: scaleX(-1); }
+    .cert-corner-bl { bottom: 6px; left: 6px; transform: scaleY(-1); }
+    .cert-corner-br { bottom: 6px; right: 6px; transform: scale(-1, -1); }
+    .cert-watermark {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 190px; height: 190px;
+      transform: translate(-50%, -50%);
+      opacity: 0.055;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .cert-content {
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .cert-org {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #92400e;
+    }
+    .cert-heading {
+      font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      line-height: 1.1;
+      color: #b91c1c;
+      text-shadow: 0 1px 0 #fef3c7;
+      margin-top: 2px;
+    }
+    .cert-subhead {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #b45309;
+      margin-top: 2px;
+    }
+    .cert-divider {
+      width: 170px;
+      height: 14px;
+      margin: 2px auto 4px;
+    }
+    .cert-child-name {
+      font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
+      font-size: 26px;
+      font-weight: 900;
+      color: #0c4a6e;
+      line-height: 1.2;
+      padding: 2px 18px 4px;
+      border-bottom: 2px solid #f59e0b;
+      margin: 2px 0 4px;
+    }
+    .cert-exam-pill {
+      display: inline-block;
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border: 1.5px solid #f59e0b;
+      color: #92400e;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 14px;
+      border-radius: 9999px;
+      margin: 3px 0;
+    }
+    .cert-score-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin: 6px 0 4px;
+      width: 100%;
+    }
+    .cert-seal-svg {
+      width: 78px;
+      height: 86px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 3px 5px rgba(180, 83, 9, 0.25));
+    }
+    .cert-score-box {
+      text-align: left;
+    }
+    .cert-score-val {
+      font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
+      font-size: 30px;
+      font-weight: 900;
+      color: #be123c;
+      line-height: 1.05;
+    }
+    .cert-rank-tag {
+      display: inline-block;
+      background: #dc2626;
+      color: #fef08a;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 2px 9px;
+      border-radius: 9999px;
+      margin-top: 3px;
+    }
+    .cert-remark {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #78350f;
+      max-width: 92%;
+      line-height: 1.45;
+      margin: 2px auto 6px;
+    }
+    .cert-footer {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: end;
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(217, 119, 6, 0.35);
+      font-size: 11px;
+    }
+    .cert-stamp {
+      width: 62px;
+      height: 62px;
+      margin: 0 auto;
+    }
+    .cert-sig-name {
+      font-family: 'Playfair Display', 'Times New Roman', Georgia, serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 14px;
+      color: #0c4a6e;
+      margin-top: 4px;
+    }
+    .cert-turtle-badge {
+      width: 54px;
+      height: 54px;
+      border-radius: 9999px;
+      border: 2.5px solid #f59e0b;
+      background: radial-gradient(circle, #e0f2fe 0%, #bae6fd 100%);
+      padding: 3px;
+      box-shadow: 0 3px 8px rgba(180, 83, 9, 0.2);
+      margin-bottom: 2px;
+      overflow: hidden;
+    }
+    .cert-turtle-badge img {
+      width: 100%; height: 100%; object-fit: contain;
+    }
+
+    @page {
+      size: A4 landscape;
+      margin: 8mm;
+    }
     @media print {
-      body * { visibility: hidden; }
-      #certificate-box, #certificate-box * { visibility: visible; }
-      #certificate-box { position: fixed; inset: 20px; margin: auto; border: 6px double #f59e0b !important; background: #fffbeb !important; }
+      html, body {
+        width: auto !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #ffffff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      #ocean-bg,
+      #app-layer > header,
+      #screen-map,
+      #screen-play,
+      #modal-launch,
+      #modal-voice,
+      #modal-shop,
+      #modal-name,
+      #modal-settings,
+      .no-print {
+        display: none !important;
+      }
+      #app-layer,
+      #app-layer > main,
+      #screen-result,
+      #screen-result > .play-panel {
+        display: block !important;
+        position: static !important;
+        width: 100% !important;
+        max-width: none !important;
+        height: auto !important;
+        max-height: none !important;
+        overflow: visible !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border: none !important;
+        background: transparent !important;
+        box-shadow: none !important;
+      }
+      #certificate-box {
+        display: block !important;
+        width: 274mm !important;
+        min-height: 186mm !important;
+        margin: 0 auto !important;
+        padding: 14px !important;
+        border: 6px solid #b45309 !important;
+        border-radius: 18px !important;
+        box-shadow: none !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
+      }
+      #certificate-box .cert-inner {
+        min-height: 176mm !important;
+        padding: 28px 36px 24px !important;
+        justify-content: space-between !important;
+      }
+      #certificate-box .cert-corner { width: 52px !important; height: 52px !important; }
+      #certificate-box .cert-turtle-badge { width: 76px !important; height: 76px !important; }
+      #certificate-box .cert-org { font-size: 13px !important; }
+      #certificate-box .cert-heading { font-size: 46px !important; margin-top: 4px !important; }
+      #certificate-box .cert-subhead { font-size: 15px !important; }
+      #certificate-box .cert-divider { width: 260px !important; height: 18px !important; }
+      #certificate-box .cert-child-name { font-size: 42px !important; padding: 4px 36px 6px !important; }
+      #certificate-box .cert-exam-pill { font-size: 16px !important; padding: 5px 22px !important; }
+      #certificate-box .cert-seal-svg { width: 104px !important; height: 114px !important; }
+      #certificate-box .cert-score-val { font-size: 44px !important; }
+      #certificate-box .cert-rank-tag { font-size: 13px !important; padding: 3px 14px !important; }
+      #certificate-box .cert-remark { font-size: 16px !important; max-width: 82% !important; }
+      #certificate-box .cert-footer { font-size: 14px !important; padding-top: 14px !important; }
+      #certificate-box .cert-stamp { width: 84px !important; height: 84px !important; }
+      #certificate-box .cert-sig-name { font-size: 20px !important; }
     }
   </style>
 </head>
@@ -903,35 +1172,112 @@
       </section>
 
       <!-- 3. MÀN HÌNH KẾT QUẢ & BẰNG KHEN -->
-      <section id="screen-result" class="hidden w-full max-w-xl max-h-full overflow-y-auto nice-scroll my-auto">
-        <div class="play-panel rounded-3xl p-5 text-center flex flex-col items-center gap-3 animate-pop">
-          <div id="res-turtle" class="w-24 h-24 turtle-bob"></div>
-          <div>
+      <section id="screen-result" class="hidden w-full max-w-3xl max-h-full overflow-y-auto nice-scroll my-auto">
+        <div class="play-panel rounded-3xl p-4 sm:p-5 text-center flex flex-col items-center gap-3 animate-pop">
+          <div id="res-turtle" class="no-print w-24 h-24 turtle-bob"></div>
+          <div class="no-print">
             <h2 id="res-title" class="text-xl sm:text-2xl font-black text-sky-900">Hoàn Thành Xuất Sắc!</h2>
             <p id="res-subtitle" class="text-sky-700 font-bold text-xs sm:text-sm mt-0.5"></p>
           </div>
-          <div id="res-stars" class="flex items-center justify-center gap-2 text-4xl"></div>
+          <div id="res-stars" class="no-print flex items-center justify-center gap-2 text-4xl"></div>
 
-          <div id="certificate-box" class="hidden w-full bg-gradient-to-br from-amber-50 via-yellow-50 to-orange-50 border-4 border-amber-400 rounded-2xl p-4 text-center shadow-inner">
-            <div class="text-[11px] font-black tracking-widest text-amber-600 uppercase">🐢 Bằng Khen Bé Giỏi Tiếng Việt 🐢</div>
-            <div class="text-xs font-bold text-amber-800 mt-1">Tặng bé:</div>
-            <div id="cert-child-name" class="text-xl font-black text-sky-900">Bé Yêu</div>
-            <div id="cert-exam-name" class="text-sm font-black text-amber-900 mt-0.5">Đề Thi Cuối Học Kỳ 1</div>
-            <div id="cert-score" class="text-3xl font-black text-rose-600 my-1">10 / 10 điểm</div>
-            <div id="cert-remark" class="text-xs font-bold text-amber-800"></div>
-            <div id="cert-date" class="text-[10px] font-bold text-amber-600 mt-1"></div>
+          <!-- BẰNG KHEN CHUẨN IN A4 NGANG -->
+          <div id="certificate-box" class="hidden cert-frame">
+            <div class="cert-inner">
+              <!-- Hoa văn 4 góc cổ điển -->
+              <div class="cert-corner cert-corner-tl"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/><path d="M10 38 V16 Q10 10 16 10 H38" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3" fill="#d97706"/><path d="M22 4 Q20 12 12 12 M4 22 Q12 20 12 12" stroke="#d97706" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+              <div class="cert-corner cert-corner-tr"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/><path d="M10 38 V16 Q10 10 16 10 H38" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3" fill="#d97706"/><path d="M22 4 Q20 12 12 12 M4 22 Q12 20 12 12" stroke="#d97706" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+              <div class="cert-corner cert-corner-bl"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/><path d="M10 38 V16 Q10 10 16 10 H38" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3" fill="#d97706"/><path d="M22 4 Q20 12 12 12 M4 22 Q12 20 12 12" stroke="#d97706" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+              <div class="cert-corner cert-corner-br"><svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 44 V14 Q4 4 14 4 H44" stroke="#b45309" stroke-width="2.6" stroke-linecap="round"/><path d="M10 38 V16 Q10 10 16 10 H38" stroke="#f59e0b" stroke-width="1.6" stroke-linecap="round"/><circle cx="15" cy="15" r="3" fill="#d97706"/><path d="M22 4 Q20 12 12 12 M4 22 Q12 20 12 12" stroke="#d97706" stroke-width="1.4" stroke-linecap="round"/></svg></div>
+
+              <!-- Hình chìm ngôi sao chứng nhận -->
+              <svg class="cert-watermark" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="100" cy="100" r="88" fill="none" stroke="#b45309" stroke-width="4" stroke-dasharray="8 6"/>
+                <circle cx="100" cy="100" r="70" fill="none" stroke="#b45309" stroke-width="2"/>
+                <polygon points="100,26 119,76 172,78 130,111 145,162 100,132 55,162 70,111 28,78 81,76" fill="#b45309"/>
+              </svg>
+
+              <div class="cert-content">
+                <div class="cert-turtle-badge">
+                  <img src="img/ui/turtle_hero.png" alt="Bé Rùa Biển" onerror="handleTurtleImgFallback(this)" />
+                </div>
+                <div class="cert-org">CHƯƠNG TRÌNH RÙA BIỂN CHƠI VỚI TIẾNG VIỆT • LỚP 1</div>
+                <div class="cert-heading">BẰNG KHEN</div>
+                <div class="cert-subhead">Chứng Nhận Hoàn Thành Tốt Bài Thi Tiếng Việt</div>
+
+                <svg class="cert-divider" viewBox="0 0 240 16" xmlns="http://www.w3.org/2000/svg">
+                  <line x1="8" y1="8" x2="96" y2="8" stroke="#d97706" stroke-width="1.6"/>
+                  <line x1="144" y1="8" x2="232" y2="8" stroke="#d97706" stroke-width="1.6"/>
+                  <polygon points="120,1 123,6 129,6.5 124.5,10 126,15 120,12 114,15 115.5,10 111,6.5 117,6" fill="#f59e0b" stroke="#b45309" stroke-width="0.8"/>
+                  <circle cx="102" cy="8" r="2.2" fill="#d97706"/>
+                  <circle cx="138" cy="8" r="2.2" fill="#d97706"/>
+                </svg>
+
+                <div class="text-xs font-extrabold uppercase tracking-widest text-amber-800">Trân trọng trao tặng bé</div>
+                <div id="cert-child-name" class="cert-child-name">Bé Yêu</div>
+
+                <div class="text-xs font-bold text-amber-900">Đã hoàn thành xuất sắc kỳ kiểm tra:</div>
+                <div id="cert-exam-name" class="cert-exam-pill">Thi Thử Đề Chuẩn HK1 • Kết nối tri thức</div>
+
+                <div class="cert-score-row">
+                  <svg class="cert-seal-svg" viewBox="0 0 100 112" xmlns="http://www.w3.org/2000/svg">
+                    <polygon points="32,70 20,108 38,98 46,108 48,74" fill="#dc2626" stroke="#991b1b" stroke-width="1.8"/>
+                    <polygon points="68,70 80,108 62,98 54,108 52,74" fill="#ef4444" stroke="#991b1b" stroke-width="1.8"/>
+                    <defs>
+                      <radialGradient id="certGoldSeal" cx="40%" cy="35%" r="65%">
+                        <stop offset="0%" stop-color="#fef9c3"/>
+                        <stop offset="55%" stop-color="#facc15"/>
+                        <stop offset="100%" stop-color="#b45309"/>
+                      </radialGradient>
+                    </defs>
+                    <polygon points="50,4 58,14 70,9 73,21 86,21 84,34 95,40 88,51 95,62 84,68 86,81 73,81 70,93 58,88 50,98 42,88 30,93 27,81 14,81 16,68 5,62 12,51 5,40 16,34 14,21 27,21 30,9 42,14" fill="url(#certGoldSeal)" stroke="#92400e" stroke-width="2"/>
+                    <circle cx="50" cy="51" r="30" fill="#fffbeb" stroke="#b45309" stroke-width="2.2"/>
+                    <circle cx="50" cy="51" r="25" fill="none" stroke="#f59e0b" stroke-width="1.2" stroke-dasharray="3 2"/>
+                    <polygon points="50,31 55,44 69,45 58,54 62,67 50,59 38,67 42,54 31,45 45,44" fill="#f59e0b" stroke="#b45309" stroke-width="1.2"/>
+                  </svg>
+                  <div class="cert-score-box">
+                    <div class="text-[11px] font-black uppercase tracking-widest text-amber-800">Thành tích đạt được</div>
+                    <div id="cert-score" class="cert-score-val">10 / 10 điểm</div>
+                    <div id="cert-rank" class="cert-rank-tag">⭐ Danh hiệu: Học Sinh Xuất Sắc ⭐</div>
+                  </div>
+                </div>
+
+                <div id="cert-remark" class="cert-remark">Con nắm rất chắc kiến thức Tiếng Việt lớp 1 và làm bài vô cùng tự tin!</div>
+
+                <div class="cert-footer">
+                  <div class="text-center">
+                    <div id="cert-date" class="font-extrabold text-amber-900">Ngày 01 tháng 01 năm 2026</div>
+                    <div class="text-[10px] font-bold text-amber-700 mt-0.5">Chương trình Tiếng Việt Lớp 1</div>
+                  </div>
+                  <div class="text-center">
+                    <svg class="cert-stamp" viewBox="0 0 88 88" xmlns="http://www.w3.org/2000/svg">
+                      <circle cx="44" cy="44" r="39" fill="rgba(220,38,38,0.06)" stroke="#dc2626" stroke-width="2.8"/>
+                      <circle cx="44" cy="44" r="32" fill="none" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="3 2"/>
+                      <text x="44" y="34" text-anchor="middle" font-size="8.5" font-weight="900" fill="#dc2626">CHỨNG NHẬN</text>
+                      <text x="44" y="48" text-anchor="middle" font-size="11.5" font-weight="900" fill="#b91c1c">★ GIỎI ★</text>
+                      <text x="44" y="61" text-anchor="middle" font-size="7.5" font-weight="900" fill="#dc2626">RÙA BIỂN TV1</text>
+                    </svg>
+                  </div>
+                  <div class="text-center">
+                    <div class="font-extrabold text-amber-900">Đại diện trao tặng</div>
+                    <div class="cert-sig-name">Cô Giáo Rùa Biển</div>
+                    <div class="text-[10px] font-bold text-amber-700">Phụ Huynh &amp; Gia Đình</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div id="exam-breakdown" class="hidden w-full text-left bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-xs space-y-1"></div>
+          <div id="exam-breakdown" class="no-print hidden w-full text-left bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 text-xs space-y-1"></div>
 
-          <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2 flex items-center gap-2 font-black text-amber-900 text-sm">
+          <div id="res-reward-bar" class="no-print bg-amber-50 border-2 border-amber-200 rounded-2xl px-4 py-2 flex items-center gap-2 font-black text-amber-900 text-sm">
             <span>Phần thưởng:</span>
             <span class="text-amber-600">+<span id="res-stars-earned">10</span> ⭐ Sao Vàng</span>
           </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-2.5 w-full">
-            <button id="btn-print-cert" onclick="window.print()" class="hidden btn-3d btn-purple rounded-2xl py-2.5 px-4 font-black text-xs sm:text-sm">🖨️ In Bằng Khen</button>
-            <button onclick="replayCurrent()" class="flex-1 min-w-[120px] btn-3d btn-amber rounded-2xl py-2.5 px-4 font-black text-sm">🔄 Chơi lại</button>
+          <div class="no-print flex flex-wrap items-center justify-center gap-2.5 w-full">
+            <button id="btn-print-cert" onclick="printCertificate()" class="hidden btn-3d btn-purple rounded-2xl py-2.5 px-4 font-black text-xs sm:text-sm">🖨️ In Bằng Khen (A4)</button>
+            <button id="btn-replay-res" onclick="replayCurrent()" class="flex-1 min-w-[120px] btn-3d btn-amber rounded-2xl py-2.5 px-4 font-black text-sm">🔄 Chơi lại</button>
             <button onclick="goHome()" class="flex-1 min-w-[120px] btn-3d btn-emerald rounded-2xl py-2.5 px-4 font-black text-sm">🗺️ Về Bản Đồ</button>
           </div>
         </div>
@@ -1005,8 +1351,6 @@
           <option value="local_ai">🎙️ Local AI Miền Nam (Người thật • Chạy cục bộ)</option>
           <option value="auto">🌟 Tự động thông minh (Ưu tiên Local AI → Online)</option>
           <option value="online">☁️ Giọng Nữ Neural HD (Online)</option>
-          <option value="device">📱 Giọng trên thiết bị (Hoài My / Linh)</option>
-          <option value="fpt">🌺 Cô Lan Nhi Miền Nam (FPT.AI API Key)</option>
         </select>
       </div>
 
@@ -1025,11 +1369,6 @@
           <label class="text-[11px] font-black text-emerald-900">Địa chỉ Local AI Server:</label>
           <input id="input-local-url" type="text" placeholder="http://127.0.0.1:8765" class="w-full rounded-xl border-2 border-emerald-300 px-3 py-1.5 text-xs font-bold text-sky-900 bg-white focus:outline-none" onchange="saveLocalServerUrl()" />
         </div>
-      </div>
-
-      <div id="fpt-key-wrap" class="hidden flex flex-col gap-1">
-        <label class="text-xs font-black text-sky-900">FPT.AI API Key (tùy chọn):</label>
-        <input id="input-fpt-key" type="password" placeholder="Dán API Key FPT.AI..." class="w-full rounded-2xl border-2 border-sky-300 px-3 py-2 text-xs font-bold text-sky-900" onchange="saveFptKey()" />
       </div>
 
       <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex flex-col gap-2">
@@ -1165,20 +1504,22 @@
       warmVoice: true,
       voiceMode: 'local_ai',
       localServerUrl: 'http://127.0.0.1:8765',
-      localVoiceId: 'nu_mien_nam',
-      fptKey: ''
+      localVoiceId: 'nu_mien_nam'
     };
+    const VALID_VOICE_MODES = ['local_ai', 'auto', 'online'];
     let saveData = (() => {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(defaultSave));
         const p = JSON.parse(raw);
-        return {
+        const merged = {
           ...defaultSave, ...p,
           islandStars: { ...(p.islandStars || {}) },
           mastered: { ...(p.mastered || {}) },
           bestExams: { 1: null, 2: null, ...(p.bestExams || {}) }
         };
+        if (!VALID_VOICE_MODES.includes(merged.voiceMode)) merged.voiceMode = 'auto';
+        return merged;
       } catch (e) { return JSON.parse(JSON.stringify(defaultSave)); }
     })();
 
@@ -1241,7 +1582,6 @@
       activeTimers: new Set(),
       answerTimer: null,
       speakToken: 0,
-      MALE_BLACKLIST: ['microsoft an', 'namminh', 'nam minh', 'david', 'mark', 'george', 'male', 'guy', 'daniel', 'alex'],
 
       init() {
         this.audioEl = document.getElementById('ttsAudio');
@@ -1268,19 +1608,14 @@
           };
           unlockOne(this.audioEl);
           if (this.staticAudioEl !== this.audioEl) unlockOne(this.staticAudioEl);
-          if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
         };
         window.addEventListener('pointerdown', unlock, { once: true, passive: true });
-        if ('speechSynthesis' in window) {
-          window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
-        }
         this.manifestPromise = this.loadStaticManifest();
         if (location.protocol !== 'https:') {
           this.checkLocalHealth(true);
         }
       },
 
-      // Tạo bộ lọc âm thanh ấm + vang phòng siêu nhẹ (160ms) để giảm cảm giác khô, chói và cụt đuôi
       ensureWarmAudioGraph() {
         if (this.warmGraphReady) {
           this.syncWarmGraphMode();
@@ -1292,26 +1627,22 @@
           if (!ctx) return false;
           const src = ctx.createMediaElementSource(this.staticAudioEl);
 
-          // 1. Tăng độ trầm ấm nhẹ ở dải giọng người (220Hz)
           const lowWarm = ctx.createBiquadFilter();
           lowWarm.type = 'lowshelf';
           lowWarm.frequency.value = 220;
           lowWarm.gain.value = 3.0;
 
-          // 2. Giảm nhẹ dải gắt/kim loại của AI nén 64kbps (3.2kHz)
           const midSmooth = ctx.createBiquadFilter();
           midSmooth.type = 'peaking';
           midSmooth.frequency.value = 3200;
           midSmooth.Q.value = 1.1;
           midSmooth.gain.value = -2.6;
 
-          // 3. Làm dịu dải cao để tiếng "s, x, ch" không bị chói
           const highSoft = ctx.createBiquadFilter();
           highSoft.type = 'highshelf';
           highSoft.frequency.value = 6800;
           highSoft.gain.value = -3.2;
 
-          // 4. Vang phòng ấm rất nhẹ (~170ms) giúp đuôi câu bị cắt gấp mềm ra tự nhiên hơn
           const sr = ctx.sampleRate || 44100;
           const irLen = Math.floor(sr * 0.17);
           const irBuf = ctx.createBuffer(2, irLen, sr);
@@ -1322,7 +1653,7 @@
               const t = i / irLen;
               const env = Math.pow(1 - t, 2.8);
               const white = Math.random() * 2 - 1;
-              lp = lp * 0.72 + white * 0.28; // Lọc trầm để tiếng vang ấm, không bị vang nhà tắm
+              lp = lp * 0.72 + white * 0.28;
               data[i] = lp * env * 0.55;
             }
           }
@@ -1341,15 +1672,12 @@
           const outGain = ctx.createGain();
           outGain.gain.value = 1.08;
 
-          // Kết nối mạch âm thanh
           src.connect(lowWarm);
           lowWarm.connect(midSmooth);
           midSmooth.connect(highSoft);
-
           highSoft.connect(dryGain);
           highSoft.connect(convolver);
           convolver.connect(wetGain);
-
           dryGain.connect(comp);
           wetGain.connect(comp);
           comp.connect(outGain);
@@ -1409,11 +1737,7 @@
       },
 
       normStaticKey(text) {
-        return String(text || '')
-          .normalize('NFC')
-          .trim()
-          .toLowerCase()
-          .replace(/\s+/g, ' ');
+        return String(text || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
       },
 
       looseKey(text) {
@@ -1466,14 +1790,16 @@
 
           const total = this.getStaticTotalCount();
           if (total > 0) {
-            if (!saveData.voiceMode || saveData.voiceMode === 'online') {
-              saveData.voiceMode = 'local_ai';
-            }
+            if (!VALID_VOICE_MODES.includes(saveData.voiceMode)) saveData.voiceMode = 'local_ai';
             const vid = this.staticManifest[saveData.localVoiceId || 'nu_mien_nam']
               ? (saveData.localVoiceId || 'nu_mien_nam')
               : Object.keys(this.staticManifest)[0];
             this.setDotState('online');
-            this.setStatus(`🎙️ Giọng Miền Nam HD (${this.getEffectiveStaticRate()}x) • ${this.getLocalVoiceLabel(vid)}`);
+            if (saveData.voiceMode === 'online') {
+              this.setStatus('☁️ Giọng Nữ Neural HD (Online)');
+            } else {
+              this.setStatus(`🎙️ Giọng Miền Nam HD (${this.getEffectiveStaticRate()}x) • ${this.getLocalVoiceLabel(vid)}`);
+            }
             const healthEl = document.getElementById('local-ai-health-text');
             if (healthEl) {
               healthEl.textContent = `🟢 Đang dùng gói Audio MP3 Miền Nam tĩnh (${total} câu thoại) — chạy mượt trên Web & iPhone!`;
@@ -1501,18 +1827,27 @@
         if (isBusy) {
           this.setDotState('busy');
           if (btnSpeak) btnSpeak.style.opacity = '0.82';
-          if (btnTest) btnTest.textContent = '⏳ Đang tải giọng Miền Nam...';
+          if (btnTest) btnTest.textContent = '⏳ Đang tải giọng đọc...';
         } else {
-          const isOnline = this.localAvailable || this.getStaticTotalCount() > 0;
+          const isOnline = this.localAvailable || this.getStaticTotalCount() > 0 || saveData.voiceMode === 'online';
           this.setDotState(isOnline ? 'online' : 'off');
           if (btnSpeak) btnSpeak.style.opacity = '';
-          if (btnTest) btnTest.textContent = '🔊 Nghe thử giọng Miền Nam';
+          if (btnTest) btnTest.textContent = '🔊 Nghe thử giọng đọc';
         }
       },
 
       async checkLocalHealth(silent = false) {
         const healthEl = document.getElementById('local-ai-health-text');
         const staticCnt = this.getStaticTotalCount();
+        if (saveData.voiceMode === 'online') {
+          this.setDotState('online');
+          this.setStatus('☁️ Giọng Nữ Neural HD (Online)');
+          if (healthEl) {
+            healthEl.textContent = '☁️ Đang dùng Giọng Nữ Neural HD Online (phát âm rõ ràng, nhẹ máy).';
+            healthEl.className = 'text-[11px] text-sky-700 font-extrabold';
+          }
+          return true;
+        }
         if (location.protocol === 'https:' && staticCnt > 0) {
           const vid = this.staticManifest[saveData.localVoiceId || 'nu_mien_nam']
             ? (saveData.localVoiceId || 'nu_mien_nam')
@@ -1562,7 +1897,7 @@
           } else {
             this.setDotState('off');
             if (healthEl) {
-              healthEl.textContent = `🟠 Server đã bật nhưng chưa cài xong engine AI (F5-TTS / viXTTS).`;
+              healthEl.textContent = `🟠 Server đã bật nhưng chưa cài xong engine AI (F5-TTS).`;
               healthEl.className = 'text-[11px] text-amber-700 font-extrabold';
             }
           }
@@ -1584,7 +1919,7 @@
           }
           this.setDotState('off');
           if (healthEl) {
-            healthEl.textContent = `🔴 Chưa tìm thấy gói MP3 tĩnh hoặc Local AI — đang dùng giọng dự phòng Online/Thiết bị.`;
+            healthEl.textContent = `🔴 Chưa tìm thấy gói MP3 tĩnh hoặc Local AI — sẽ tự dùng Giọng Nữ Neural HD Online.`;
             healthEl.className = 'text-[11px] text-rose-600 font-bold';
           }
           return false;
@@ -1619,22 +1954,6 @@
         return chunks;
       },
 
-      getBestFemaleDeviceVoice() {
-        if (!('speechSynthesis' in window)) return null;
-        const voices = window.speechSynthesis.getVoices() || [];
-        const viVoices = voices.filter(v => (v.lang || '').toLowerCase().includes('vi'));
-        if (!viVoices.length) return null;
-        const isMale = v => this.MALE_BLACKLIST.some(b => (v.name || '').toLowerCase().includes(b));
-        const femaleCandidates = viVoices.filter(v => !isMale(v));
-        const pool = femaleCandidates.length ? femaleCandidates : viVoices;
-        const preferred = ['hoaimy', 'linh', 'google tiếng việt', 'mai', 'lan', 'my', 'female', 'nữ'];
-        for (const kw of preferred) {
-          const hit = pool.find(v => (v.name || '').toLowerCase().includes(kw));
-          if (hit) return hit;
-        }
-        return pool[0];
-      },
-
       stopAudioElement(el) {
         if (!el) return;
         el.onended = null;
@@ -1662,9 +1981,6 @@
         if (this.staticAudioEl && this.staticAudioEl !== this.audioEl) {
           this.stopAudioElement(this.staticAudioEl);
         }
-        if ('speechSynthesis' in window) {
-          try { window.speechSynthesis.cancel(); } catch (e) {}
-        }
       },
 
       playAudioUrl(url, rate = 1.0, token = this.speakToken, useWarmDSP = false) {
@@ -1674,12 +1990,8 @@
           let el = this.audioEl;
           if (useWarmDSP && this.staticAudioEl && this.staticAudioEl !== this.audioEl && saveData.warmVoice !== false) {
             const ctx = getAudioCtx();
-            if (ctx && ctx.state === 'suspended') {
-              ctx.resume().catch(() => {});
-            }
-            if (this.ensureWarmAudioGraph()) {
-              el = this.staticAudioEl;
-            }
+            if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+            if (this.ensureWarmAudioGraph()) el = this.staticAudioEl;
           }
           if (!el) return resolve(false);
 
@@ -1697,10 +2009,7 @@
             if (done) return;
             done = true;
             if (token === this.speakToken) {
-              el.onended = null;
-              el.onerror = null;
-              el.onloadedmetadata = null;
-              el.onplaying = null;
+              el.onended = null; el.onerror = null; el.onloadedmetadata = null; el.onplaying = null;
             }
             resolve(val);
           };
@@ -1708,10 +2017,7 @@
             if (done) return;
             done = true;
             if (token !== this.speakToken) return resolve(false);
-            el.onended = null;
-            el.onerror = null;
-            el.onloadedmetadata = null;
-            el.onplaying = null;
+            el.onended = null; el.onerror = null; el.onloadedmetadata = null; el.onplaying = null;
             reject(err);
           };
 
@@ -1722,7 +2028,7 @@
           el.onended = () => finishOk(true);
           el.onerror = (e) => finishErr(e || new Error('Audio load error'));
           el.src = url;
-          applyRate(); // Quan trọng: áp lại playbackRate SAU khi đổi src để trình duyệt không reset về 1.0!
+          applyRate();
           const p = el.play();
           if (p && typeof p.then === 'function') {
             p.then(() => { if (token === this.speakToken) applyRate(); })
@@ -1737,10 +2043,7 @@
         }
         if (token !== this.speakToken) return true;
         const hit = this.getStaticVoiceEntry(rawText);
-        if (!hit) {
-          console.warn('[VietSouthTTS] Không có câu này trong audio/manifest.json:', this.normStaticKey(rawText));
-          return false;
-        }
+        if (!hit) return false;
         const url = hit.rel.startsWith('http') || hit.rel.startsWith('/') ? hit.rel : `audio/${hit.rel}`;
         const rate = this.getEffectiveStaticRate();
         const isSameOrigin = !/^https?:\/\//i.test(url);
@@ -1750,10 +2053,9 @@
           return true;
         } catch (e) {
           if (token !== this.speakToken) return true;
-          console.warn(`[VietSouthTTS] Không phát được file MP3 tĩnh (${url}):`, e);
           const healthEl = document.getElementById('local-ai-health-text');
           if (healthEl) {
-            healthEl.textContent = `⚠️ Không tải được file ${url} trên máy chủ (404) — đã chuyển giọng dự phòng cho câu này.`;
+            healthEl.textContent = `⚠️ Thiếu file ${url} — tự chuyển sang Giọng Nữ Neural HD Online cho câu này.`;
             healthEl.className = 'text-[11px] text-amber-700 font-bold';
           }
           return false;
@@ -1782,22 +2084,12 @@
           const res = await fetch(`${this.getServerUrl()}/api/tts`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              text: cleanForKey,
-              voice,
-              speed,
-              format: 'wav',
-              use_cache: true
-            }),
+            body: JSON.stringify({ text: cleanForKey, voice, speed, format: 'wav', use_cache: true }),
             signal: ctrl.signal
           });
           clearTimeout(timer);
           this.activeTimers.delete(timer);
-          if (!res.ok) {
-            let detail = `HTTP ${res.status}`;
-            try { const errJ = await res.json(); if (errJ.detail) detail = errJ.detail; } catch (e) {}
-            throw new Error(detail);
-          }
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const blob = await res.blob();
           if (token !== this.speakToken) return true;
           const objUrl = URL.createObjectURL(blob);
@@ -1832,9 +2124,9 @@
         if (saveData.muted || !text) return;
         this.stop();
         const token = this.speakToken;
-        const mode = saveData.voiceMode || 'local_ai';
+        const mode = VALID_VOICE_MODES.includes(saveData.voiceMode) ? saveData.voiceMode : 'auto';
 
-        // Tầng 0: Ưu tiên tuyệt đối gói Audio MP3 Miền Nam tĩnh (audio/manifest.json)
+        // Tầng 0: Gói Audio MP3 Miền Nam tĩnh (khi chọn local_ai hoặc auto)
         if (mode === 'local_ai' || mode === 'auto') {
           const playedStatic = await this.tryStaticPack(text, token);
           if (playedStatic || token !== this.speakToken) return;
@@ -1848,7 +2140,7 @@
 
         if (token !== this.speakToken) return;
 
-        // Tầng 2: Fallback đơn luồng có kiểm tra speakToken tuyệt đối (không bao giờ đọc chồng 2 giọng!)
+        // Tầng 2: Giọng Nữ Neural HD (Online) — dùng khi chọn 'online' hoặc tự động dự phòng
         const chunks = this.splitChunks(text);
         if (!chunks.length) return;
         this.queue = chunks;
@@ -1862,36 +2154,8 @@
           return;
         }
         const chunk = this.queue.shift();
-        const mode = saveData.voiceMode || 'local_ai';
-
-        if (mode === 'fpt' && saveData.fptKey) {
-          this.playFPT(chunk, token).catch(() => {
-            if (token === this.speakToken) this.playSmartFallback(chunk, token);
-          });
-        } else if (mode === 'device') {
-          this.playDeviceVoice(chunk, true, token);
-        } else if (mode === 'online') {
-          this.playOnlineMirrors(chunk, token).catch(() => {
-            if (token === this.speakToken) this.playDeviceVoice(chunk, true, token);
-          });
-        } else {
-          const devVoice = this.getBestFemaleDeviceVoice();
-          const nameLow = devVoice ? (devVoice.name || '').toLowerCase() : '';
-          const isPremiumDevice = devVoice && (nameLow.includes('hoaimy') || nameLow.includes('linh') || nameLow.includes('google'));
-          if (isPremiumDevice) {
-            this.playDeviceVoice(chunk, false, token);
-          } else {
-            this.playOnlineMirrors(chunk, token).catch(() => {
-              if (token === this.speakToken) this.playDeviceVoice(chunk, true, token);
-            });
-          }
-        }
-      },
-
-      playSmartFallback(chunk, token) {
-        if (token !== this.speakToken) return;
         this.playOnlineMirrors(chunk, token).catch(() => {
-          if (token === this.speakToken) this.playDeviceVoice(chunk, true, token);
+          if (token === this.speakToken) this.playNext(token);
         });
       },
 
@@ -1926,7 +2190,7 @@
               settled = true;
               clearT();
               applyR();
-              this.setStatus('☁️ Giọng Nữ Online HD (Dự phòng)');
+              this.setStatus('☁️ Giọng Nữ Neural HD (Online)');
             }
           };
           this.audioEl.onended = () => {
@@ -1952,44 +2216,6 @@
           });
         });
         return tryUrl(0);
-      },
-
-      async playFPT(chunk, token) {
-        if (token !== this.speakToken) return;
-        const res = await fetch('https://api.fpt.ai/hmi/tts/v5', {
-          method: 'POST',
-          headers: { 'api-key': saveData.fptKey, 'voice': 'lannhi', 'speed': saveData.slowRead ? '-2' : '0' },
-          body: chunk
-        });
-        const data = await res.json();
-        if (!data || !data.async || token !== this.speakToken) throw new Error('FPT failed');
-        await new Promise(r => this.addTimer(r, 700));
-        if (token !== this.speakToken) return;
-        return new Promise((resolve, reject) => {
-          this.audioEl.onended = () => { resolve(); if (token === this.speakToken) this.playNext(token); };
-          this.audioEl.onerror = () => { if (token === this.speakToken) reject(new Error('FPT audio err')); else resolve(); };
-          this.audioEl.src = data.async;
-          this.setStatus('🌺 Cô Lan Nhi Miền Nam (FPT.AI)');
-          this.audioEl.play().catch((e) => { if (token === this.speakToken) reject(e); else resolve(); });
-        });
-      },
-
-      playDeviceVoice(chunk, isFallback, token) {
-        if (token !== this.speakToken || !('speechSynthesis' in window)) {
-          if (token === this.speakToken) this.speaking = false;
-          return;
-        }
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-        const u = new SpeechSynthesisUtterance(chunk);
-        u.lang = 'vi-VN';
-        u.rate = saveData.slowRead ? 0.74 : Math.min(0.96, this.getEffectiveStaticRate() + 0.04);
-        u.pitch = 1.0;
-        const v = this.getBestFemaleDeviceVoice();
-        if (v) { u.voice = v; this.setStatus(`📱 ${v.name} (Dự phòng)`); }
-        else { this.setStatus(isFallback ? '📱 Giọng hệ thống (Dự phòng)' : '📱 Giọng thiết bị (Dự phòng)'); }
-        u.onend = () => { if (token === this.speakToken) this.playNext(token); };
-        u.onerror = () => { if (token === this.speakToken) this.playNext(token); };
-        window.speechSynthesis.speak(u);
       },
 
       setStatus(label) {
@@ -2217,6 +2443,7 @@
         d12: `<svg viewBox="0 0 48 48" class="w-10 h-10"><path d="M8 14 Q16 10 24 15 Q32 10 40 14 V36 Q32 32 24 37 Q16 32 8 36 Z" fill="#fff" stroke="#1d4ed8" stroke-width="2.5"/><line x1="24" y1="15" x2="24" y2="37" stroke="#1d4ed8" stroke-width="2"/></svg>`,
         ex1: `<svg viewBox="0 0 48 48" class="w-10 h-10"><path d="M14 10 H34 V22 Q34 32 24 32 Q14 32 14 22 Z" fill="#fef08a" stroke="#b45309" stroke-width="2.5"/><rect x="20" y="32" width="8" height="6" fill="#f59e0b"/><rect x="15" y="38" width="18" height="4" rx="2" fill="#b45309"/></svg>`,
         ex2: `<svg viewBox="0 0 48 48" class="w-10 h-10"><polygon points="24,6 29,18 42,19 32,27 35,40 24,33 13,40 16,27 6,19 19,18" fill="#fef08a" stroke="#b45309" stroke-width="2.5"/></svg>`,
+        cert: `<svg viewBox="0 0 48 48" class="w-10 h-10"><rect x="6" y="10" width="36" height="26" rx="4" fill="#fffbeb" stroke="#b45309" stroke-width="2.5"/><line x1="12" y1="17" x2="28" y2="17" stroke="#d97706" stroke-width="2.5" stroke-linecap="round"/><line x1="12" y1="23" x2="24" y2="23" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round"/><circle cx="33" cy="25" r="6" fill="#facc15" stroke="#b45309" stroke-width="2"/><path d="M30 30 L28 40 L33 37 L38 40 L36 30" fill="#ef4444"/></svg>`,
         shop: `<svg viewBox="0 0 48 48" class="w-10 h-10"><path d="M12 14 L18 10 H30 L36 14 L42 20 L36 26 L34 24 V38 H14 V24 L12 26 L6 20 Z" fill="#fff" stroke="#b45309" stroke-width="2.5"/></svg>`
       };
       return icons[id] || icons.d1;
@@ -2763,6 +2990,18 @@
             onClick: () => startExam(hk)
           }));
         });
+        const best1 = saveData.bestExams[1];
+        const best2 = saveData.bestExams[2];
+        const hasBest = best1 !== null || best2 !== null;
+        grid.appendChild(makeCompactCard({
+          iconId: 'cert',
+          grad: 'from-amber-400 to-yellow-500',
+          title: 'Xem & In Bằng Khen (A4)',
+          sub: hasBest ? 'In bằng khen thành tích cao nhất của bé' : 'Xem mẫu Bằng Khen chuẩn in A4 ngang',
+          stars: hasBest ? 3 : 0,
+          badgeText: hasBest ? 'Sẵn sàng in 🖨️' : 'Xem mẫu',
+          onClick: () => openCertificatePreview()
+        }));
         return;
       }
 
@@ -3689,20 +3928,77 @@
       const certBox = document.getElementById('certificate-box');
       const bkBox = document.getElementById('exam-breakdown');
       const printBtn = document.getElementById('btn-print-cert');
+      const rewardBar = document.getElementById('res-reward-bar');
+      const replayBtn = document.getElementById('btn-replay-res');
+      if (rewardBar) rewardBar.classList.remove('hidden');
+      if (replayBtn) replayBtn.classList.remove('hidden');
       if (s.mode === 'exam') {
         const sc10 = Math.round(ratio * 10);
         certBox.classList.remove('hidden'); bkBox.classList.remove('hidden'); printBtn.classList.remove('hidden');
-        document.getElementById('cert-child-name').textContent = saveData.childName || 'Bé Yêu';
-        document.getElementById('cert-exam-name').textContent = s.title;
-        document.getElementById('cert-score').textContent = `${sc10} / 10 điểm`;
-        document.getElementById('cert-remark').textContent = sc10 >= 9 ? 'Con nắm rất chắc kiến thức Tiếng Việt lớp 1!' : 'Con rất chăm chỉ, hãy ôn thêm các kỹ năng bên dưới nhé!';
-        document.getElementById('cert-date').textContent = `Ngày ${new Date().toLocaleDateString('vi-VN')}`;
+        fillCertificateData(s.title, sc10);
         bkBox.innerHTML = `<div class="font-black text-sky-900 mb-1">📊 Chi tiết kỹ năng:</div>` +
           s.skillLog.map(i => `<div class="flex justify-between font-bold ${i.ok ? 'text-emerald-700' : 'text-rose-600'}"><span>${i.skill}</span><span>${i.ok ? '✅ Đạt' : '🔸 Cần ôn thêm'}</span></div>`).join('');
       } else {
         certBox.classList.add('hidden'); bkBox.classList.add('hidden'); printBtn.classList.add('hidden');
       }
       showScreen('result');
+    }
+
+    function fillCertificateData(examTitle, sc10) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+
+      const rank = sc10 >= 9
+        ? '⭐ Danh hiệu: Học Sinh Xuất Sắc ⭐'
+        : (sc10 >= 7 ? '🌟 Danh hiệu: Học Sinh Giỏi 🌟' : '🌱 Danh hiệu: Bé Chăm Ngoan Tiến Bộ 🌱');
+      const remark = sc10 >= 9
+        ? 'Con nắm rất vững kiến thức Tiếng Việt lớp 1, đọc hiểu chính xác và làm bài vô cùng tự tin!'
+        : (sc10 >= 7
+          ? 'Con làm bài rất tốt và cẩn thận! Tiếp tục phát huy để đạt điểm tuyệt đối 10/10 nha!'
+          : 'Con rất chăm chỉ hoàn thành trọn vẹn bài thi! Ôn thêm một chút nữa là con sẽ thật xuất sắc!');
+
+      document.getElementById('cert-child-name').textContent = saveData.childName || 'Bé Yêu';
+      document.getElementById('cert-exam-name').textContent = `${examTitle} • Kết nối tri thức`;
+      document.getElementById('cert-score').textContent = `${sc10} / 10 điểm`;
+      document.getElementById('cert-rank').textContent = rank;
+      document.getElementById('cert-remark').textContent = remark;
+      document.getElementById('cert-date').textContent = `Ngày ${dd} tháng ${mm} năm ${yyyy}`;
+    }
+
+    function openCertificatePreview() {
+      SFX.pop();
+      const b1 = saveData.bestExams[1];
+      const b2 = saveData.bestExams[2];
+      let title = 'Thi Thử Đề Chuẩn HK1 (Mẫu Bằng Khen)';
+      let sc10 = 10;
+      if (b2 !== null && (b1 === null || b2 >= b1)) {
+        title = 'Thi Thử Đề Chuẩn HK2';
+        sc10 = b2;
+      } else if (b1 !== null) {
+        title = 'Thi Thử Đề Chuẩn HK1';
+        sc10 = b1;
+      }
+      activeSession = null;
+      const stars = sc10 >= 9 ? 3 : (sc10 >= 6 ? 2 : 1);
+      document.getElementById('res-title').textContent = 'Bằng Khen Của Bé';
+      document.getElementById('res-subtitle').textContent = 'Bấm "🖨️ In Bằng Khen (A4)" để in khổ ngang A4 hoặc lưu file PDF thật đẹp!';
+      document.getElementById('res-stars').innerHTML = [1, 2, 3].map(n => `<span class="${n <= stars ? 'text-amber-400' : 'text-amber-200'}">★</span>`).join('');
+      fillCertificateData(title, sc10);
+      document.getElementById('certificate-box').classList.remove('hidden');
+      document.getElementById('exam-breakdown').classList.add('hidden');
+      document.getElementById('btn-print-cert').classList.remove('hidden');
+      const rewardBar = document.getElementById('res-reward-bar');
+      const replayBtn = document.getElementById('btn-replay-res');
+      if (rewardBar) rewardBar.classList.add('hidden');
+      if (replayBtn) replayBtn.classList.add('hidden');
+      showScreen('result');
+    }
+
+    function printCertificate() {
+      SFX.pop();
+      window.print();
     }
 
     /* =========================================================================
@@ -3718,12 +4014,10 @@
 
     function openVoiceModal() {
       SFX.pop();
-      const mode = saveData.voiceMode || 'local_ai';
+      const mode = VALID_VOICE_MODES.includes(saveData.voiceMode) ? saveData.voiceMode : 'auto';
       document.getElementById('voice-mode-select').value = mode;
       document.getElementById('input-local-url').value = saveData.localServerUrl || 'http://127.0.0.1:8765';
-      document.getElementById('input-fpt-key').value = saveData.fptKey || '';
-      document.getElementById('local-ai-wrap').classList.toggle('hidden', mode !== 'local_ai' && mode !== 'auto');
-      document.getElementById('fpt-key-wrap').classList.toggle('hidden', mode !== 'fpt');
+      document.getElementById('local-ai-wrap').classList.toggle('hidden', mode === 'online');
       document.getElementById('voice-status-text').textContent = NaturalFemaleVoiceEngine.lastVoiceLabel;
       updateLocalVoiceButtons();
       updateHUD();
@@ -3733,17 +4027,16 @@
 
     function onVoiceModeChange() {
       const mode = document.getElementById('voice-mode-select').value;
-      saveData.voiceMode = mode;
-      document.getElementById('local-ai-wrap').classList.toggle('hidden', mode !== 'local_ai' && mode !== 'auto');
-      document.getElementById('fpt-key-wrap').classList.toggle('hidden', mode !== 'fpt');
+      saveData.voiceMode = VALID_VOICE_MODES.includes(mode) ? mode : 'auto';
+      document.getElementById('local-ai-wrap').classList.toggle('hidden', saveData.voiceMode === 'online');
       persistSave();
-      if (mode === 'local_ai' || mode === 'auto') NaturalFemaleVoiceEngine.checkLocalHealth(false);
+      NaturalFemaleVoiceEngine.checkLocalHealth(false);
     }
 
     function selectLocalVoice(vid) {
       SFX.pop();
       saveData.localVoiceId = vid;
-      if (saveData.voiceMode !== 'local_ai' && saveData.voiceMode !== 'auto') {
+      if (saveData.voiceMode === 'online') {
         saveData.voiceMode = 'local_ai';
         document.getElementById('voice-mode-select').value = 'local_ai';
       }
@@ -3762,11 +4055,6 @@
     function checkLocalAINow() {
       SFX.pop();
       saveLocalServerUrl();
-    }
-
-    function saveFptKey() {
-      saveData.fptKey = document.getElementById('input-fpt-key').value.trim();
-      persistSave();
     }
 
     function testTeacherVoice() {
