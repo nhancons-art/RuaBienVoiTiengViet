@@ -767,6 +767,7 @@
 <body>
   <!-- Thẻ Audio duy nhất cho Giọng Cô Giáo Nữ (mở khóa sẵn trên iOS/Android/Windows) -->
   <audio id="ttsAudio" referrerpolicy="no-referrer" preload="none"></audio>
+  <audio id="ttsStaticAudio" preload="none"></audio>
 
   <!-- PHÔNG NỀN ĐẠI DƯƠNG 3D TẢ THỰC -->
   <div id="ocean-bg">
@@ -1031,8 +1032,29 @@
         <input id="input-fpt-key" type="password" placeholder="Dán API Key FPT.AI..." class="w-full rounded-2xl border-2 border-sky-300 px-3 py-2 text-xs font-bold text-sky-900" onchange="saveFptKey()" />
       </div>
 
+      <div class="bg-sky-50 border-2 border-sky-200 rounded-2xl p-3 flex flex-col gap-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-black text-sky-900">🎚️ Tốc độ đọc giọng Miền Nam:</span>
+          <span id="voice-speed-val" class="text-xs font-black text-emerald-700 bg-white border border-sky-200 rounded-lg px-2 py-0.5">0.88x (Vừa chậm)</span>
+        </div>
+        <input id="voice-speed-range" type="range" min="0.72" max="1.05" step="0.02" value="0.88" oninput="onVoiceSpeedInput(this.value)" onchange="onVoiceSpeedChange(this.value)" class="w-full cursor-pointer" style="accent-color:#059669;" />
+        <div class="flex justify-between text-[10px] font-bold text-sky-700 px-0.5">
+          <span>🐢 Rất chậm (0.72x)</span>
+          <span>🌟 Khuyên dùng (0.88x)</span>
+          <span>🐇 Gốc (1.0x)</span>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between bg-emerald-50 border-2 border-emerald-200 rounded-2xl px-3 py-2 gap-2">
+        <div class="leading-tight">
+          <div class="text-xs font-black text-emerald-900">✨ Làm ấm giọng &amp; mềm đuôi âm</div>
+          <div class="text-[10px] font-bold text-emerald-700">Giảm chói, thêm vang phòng nhẹ cho đỡ cụt ngủn</div>
+        </div>
+        <button id="btn-warm-toggle" onclick="toggleWarmVoice()" class="btn-3d btn-emerald rounded-xl px-3 py-1 text-xs font-black shrink-0">Đang bật ✨</button>
+      </div>
+
       <div class="flex items-center justify-between bg-amber-50 border-2 border-amber-200 rounded-2xl px-3 py-2">
-        <span class="text-xs font-black text-amber-900">🐢 Chế độ Đọc Chậm (cho bé lớp 1)</span>
+        <span class="text-xs font-black text-amber-900">🐢 Chế độ Đọc Chậm thêm (-0.10x)</span>
         <button id="btn-slow-toggle" onclick="toggleSlowRead()" class="btn-3d btn-white rounded-xl px-3 py-1 text-xs font-black">Tắt</button>
       </div>
 
@@ -1139,6 +1161,8 @@
       bestExams: { 1: null, 2: null },
       muted: false,
       slowRead: false,
+      voiceSpeed: 0.88,
+      warmVoice: true,
       voiceMode: 'local_ai',
       localServerUrl: 'http://127.0.0.1:8765',
       localVoiceId: 'nu_mien_nam',
@@ -1199,6 +1223,10 @@
 
     const NaturalFemaleVoiceEngine = {
       audioEl: null,
+      staticAudioEl: null,
+      warmGraphReady: false,
+      warmGraphFailed: false,
+      warmNodes: null,
       unlocked: false,
       queue: [],
       speaking: false,
@@ -1217,38 +1245,141 @@
 
       init() {
         this.audioEl = document.getElementById('ttsAudio');
+        this.staticAudioEl = document.getElementById('ttsStaticAudio') || this.audioEl;
         const unlock = () => {
           if (this.unlocked) return;
           this.unlocked = true;
           getAudioCtx();
-          // Chỉ mở khóa audio khi chưa có lệnh đọc nào đang chạy (tránh ngắt tiếng lần bấm đầu tiên)
-          if (this.audioEl && this.speakToken === 0) {
-            this.audioEl.muted = true;
-            const p = this.audioEl.play();
+          const unlockOne = (el) => {
+            if (!el || this.speakToken !== 0) return;
+            el.muted = true;
+            const p = el.play();
             if (p && typeof p.then === 'function') {
               p.then(() => {
                 if (this.speakToken === 0) {
-                  this.audioEl.pause();
-                  this.audioEl.currentTime = 0;
+                  el.pause();
+                  el.currentTime = 0;
                 }
-                this.audioEl.muted = false;
-              }).catch(() => { this.audioEl.muted = false; });
+                el.muted = false;
+              }).catch(() => { el.muted = false; });
             } else {
-              this.audioEl.muted = false;
+              el.muted = false;
             }
-          }
+          };
+          unlockOne(this.audioEl);
+          if (this.staticAudioEl !== this.audioEl) unlockOne(this.staticAudioEl);
           if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
         };
         window.addEventListener('pointerdown', unlock, { once: true, passive: true });
         if ('speechSynthesis' in window) {
           window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
         }
-        // Nạp manifest gói audio tĩnh (ưu tiên số 1 trên GitHub Pages)
         this.manifestPromise = this.loadStaticManifest();
-        // Chỉ tự dò Local AI Server khi chạy cục bộ (http / file), tránh treo mixed-content trên GitHub HTTPS
         if (location.protocol !== 'https:') {
           this.checkLocalHealth(true);
         }
+      },
+
+      // Tạo bộ lọc âm thanh ấm + vang phòng siêu nhẹ (160ms) để giảm cảm giác khô, chói và cụt đuôi
+      ensureWarmAudioGraph() {
+        if (this.warmGraphReady) {
+          this.syncWarmGraphMode();
+          return true;
+        }
+        if (this.warmGraphFailed || !this.staticAudioEl || this.staticAudioEl === this.audioEl) return false;
+        try {
+          const ctx = getAudioCtx();
+          if (!ctx) return false;
+          const src = ctx.createMediaElementSource(this.staticAudioEl);
+
+          // 1. Tăng độ trầm ấm nhẹ ở dải giọng người (220Hz)
+          const lowWarm = ctx.createBiquadFilter();
+          lowWarm.type = 'lowshelf';
+          lowWarm.frequency.value = 220;
+          lowWarm.gain.value = 3.0;
+
+          // 2. Giảm nhẹ dải gắt/kim loại của AI nén 64kbps (3.2kHz)
+          const midSmooth = ctx.createBiquadFilter();
+          midSmooth.type = 'peaking';
+          midSmooth.frequency.value = 3200;
+          midSmooth.Q.value = 1.1;
+          midSmooth.gain.value = -2.6;
+
+          // 3. Làm dịu dải cao để tiếng "s, x, ch" không bị chói
+          const highSoft = ctx.createBiquadFilter();
+          highSoft.type = 'highshelf';
+          highSoft.frequency.value = 6800;
+          highSoft.gain.value = -3.2;
+
+          // 4. Vang phòng ấm rất nhẹ (~170ms) giúp đuôi câu bị cắt gấp mềm ra tự nhiên hơn
+          const sr = ctx.sampleRate || 44100;
+          const irLen = Math.floor(sr * 0.17);
+          const irBuf = ctx.createBuffer(2, irLen, sr);
+          for (let ch = 0; ch < 2; ch++) {
+            const data = irBuf.getChannelData(ch);
+            let lp = 0;
+            for (let i = 0; i < irLen; i++) {
+              const t = i / irLen;
+              const env = Math.pow(1 - t, 2.8);
+              const white = Math.random() * 2 - 1;
+              lp = lp * 0.72 + white * 0.28; // Lọc trầm để tiếng vang ấm, không bị vang nhà tắm
+              data[i] = lp * env * 0.55;
+            }
+          }
+          const convolver = ctx.createConvolver();
+          convolver.buffer = irBuf;
+
+          const dryGain = ctx.createGain();
+          const wetGain = ctx.createGain();
+          const comp = ctx.createDynamicsCompressor();
+          comp.threshold.value = -18;
+          comp.knee.value = 18;
+          comp.ratio.value = 2.4;
+          comp.attack.value = 0.01;
+          comp.release.value = 0.14;
+
+          const outGain = ctx.createGain();
+          outGain.gain.value = 1.08;
+
+          // Kết nối mạch âm thanh
+          src.connect(lowWarm);
+          lowWarm.connect(midSmooth);
+          midSmooth.connect(highSoft);
+
+          highSoft.connect(dryGain);
+          highSoft.connect(convolver);
+          convolver.connect(wetGain);
+
+          dryGain.connect(comp);
+          wetGain.connect(comp);
+          comp.connect(outGain);
+          outGain.connect(ctx.destination);
+
+          this.warmNodes = { lowWarm, midSmooth, highSoft, dryGain, wetGain, outGain };
+          this.warmGraphReady = true;
+          this.syncWarmGraphMode();
+          return true;
+        } catch (e) {
+          this.warmGraphFailed = true;
+          return false;
+        }
+      },
+
+      syncWarmGraphMode() {
+        if (!this.warmNodes) return;
+        const on = saveData.warmVoice !== false;
+        this.warmNodes.lowWarm.gain.value = on ? 3.0 : 0.0;
+        this.warmNodes.midSmooth.gain.value = on ? -2.6 : 0.0;
+        this.warmNodes.highSoft.gain.value = on ? -3.2 : 0.0;
+        this.warmNodes.dryGain.gain.value = on ? 0.94 : 1.0;
+        this.warmNodes.wetGain.gain.value = on ? 0.16 : 0.0;
+        this.warmNodes.outGain.gain.value = on ? 1.08 : 1.0;
+      },
+
+      getEffectiveStaticRate() {
+        const base = Number(saveData.voiceSpeed);
+        const clamped = (Number.isFinite(base) && base >= 0.70 && base <= 1.15) ? base : 0.88;
+        return saveData.slowRead ? Math.max(0.70, +(clamped - 0.10).toFixed(2)) : clamped;
       },
 
       addTimer(fn, ms) {
@@ -1299,23 +1430,17 @@
         const exactKey = this.normStaticKey(rawText);
         if (!exactKey) return null;
 
-        // 1. Khớp chính xác 100%
         for (const vid of voiceOrder) {
           const map = this.staticManifest[vid];
-          if (map && map[exactKey]) {
-            return { vid, rel: map[exactKey] };
-          }
+          if (map && map[exactKey]) return { vid, rel: map[exactKey] };
         }
-        // 2. Khớp linh hoạt (phòng trường hợp lệch nhẹ dấu câu / khoảng trắng)
         const targetLoose = this.looseKey(rawText);
         if (targetLoose) {
           for (const vid of voiceOrder) {
             const map = this.staticManifest[vid];
             if (!map) continue;
             for (const k of Object.keys(map)) {
-              if (this.looseKey(k) === targetLoose) {
-                return { vid, rel: map[k] };
-              }
+              if (this.looseKey(k) === targetLoose) return { vid, rel: map[k] };
             }
           }
         }
@@ -1339,7 +1464,6 @@
           if (!data || typeof data !== 'object') return null;
           this.staticManifest = data;
 
-          // Nếu người dùng từng lưu chế độ cũ ('online') nhưng nay đã có gói MP3 Miền Nam tĩnh -> tự nâng lên 'local_ai'
           const total = this.getStaticTotalCount();
           if (total > 0) {
             if (!saveData.voiceMode || saveData.voiceMode === 'online') {
@@ -1349,7 +1473,7 @@
               ? (saveData.localVoiceId || 'nu_mien_nam')
               : Object.keys(this.staticManifest)[0];
             this.setDotState('online');
-            this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(vid)}`);
+            this.setStatus(`🎙️ Giọng Miền Nam HD (${this.getEffectiveStaticRate()}x) • ${this.getLocalVoiceLabel(vid)}`);
             const healthEl = document.getElementById('local-ai-health-text');
             if (healthEl) {
               healthEl.textContent = `🟢 Đang dùng gói Audio MP3 Miền Nam tĩnh (${total} câu thoại) — chạy mượt trên Web & iPhone!`;
@@ -1389,13 +1513,12 @@
       async checkLocalHealth(silent = false) {
         const healthEl = document.getElementById('local-ai-health-text');
         const staticCnt = this.getStaticTotalCount();
-        // Trên GitHub Pages (HTTPS) khi đã có gói MP3 tĩnh thì báo sẵn sàng ngay, không gọi http://127.0.0.1
         if (location.protocol === 'https:' && staticCnt > 0) {
           const vid = this.staticManifest[saveData.localVoiceId || 'nu_mien_nam']
             ? (saveData.localVoiceId || 'nu_mien_nam')
             : Object.keys(this.staticManifest)[0];
           this.setDotState('online');
-          this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(vid)}`);
+          this.setStatus(`🎙️ Giọng Miền Nam HD (${this.getEffectiveStaticRate()}x) • ${this.getLocalVoiceLabel(vid)}`);
           if (healthEl) {
             healthEl.textContent = `🟢 Đang dùng gói Audio MP3 Miền Nam tĩnh (${staticCnt} câu thoại) — không cần bật máy tính!`;
             healthEl.className = 'text-[11px] text-emerald-700 font-extrabold';
@@ -1452,7 +1575,7 @@
               ? (saveData.localVoiceId || 'nu_mien_nam')
               : Object.keys(this.staticManifest)[0];
             this.setDotState('online');
-            this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(vid)}`);
+            this.setStatus(`🎙️ Giọng Miền Nam HD (${this.getEffectiveStaticRate()}x) • ${this.getLocalVoiceLabel(vid)}`);
             if (healthEl) {
               healthEl.textContent = `🟢 Đang dùng gói Audio MP3 Miền Nam tĩnh (${staticCnt} câu) — không cần bật máy tính!`;
               healthEl.className = 'text-[11px] text-emerald-700 font-extrabold';
@@ -1468,7 +1591,6 @@
         }
       },
 
-      // Chuẩn hóa nhẹ cho TTS online/thiết bị (chỉ dùng khi dự phòng)
       cleanText(text) {
         return String(text || '')
           .normalize('NFC')
@@ -1513,6 +1635,19 @@
         return pool[0];
       },
 
+      stopAudioElement(el) {
+        if (!el) return;
+        el.onended = null;
+        el.onerror = null;
+        el.oncanplay = null;
+        el.onloadedmetadata = null;
+        el.onplaying = null;
+        try {
+          el.pause();
+          el.currentTime = 0;
+        } catch (e) {}
+      },
+
       stop() {
         this.speakToken++;
         this.queue = [];
@@ -1523,56 +1658,75 @@
           this.abortCtrl = null;
         }
         this.setBusyUI(false);
-        if (this.audioEl) {
-          this.audioEl.onended = null;
-          this.audioEl.onerror = null;
-          this.audioEl.oncanplay = null;
-          this.audioEl.onplaying = null;
-          try {
-            this.audioEl.pause();
-            this.audioEl.currentTime = 0;
-          } catch (e) {}
+        this.stopAudioElement(this.audioEl);
+        if (this.staticAudioEl && this.staticAudioEl !== this.audioEl) {
+          this.stopAudioElement(this.staticAudioEl);
         }
         if ('speechSynthesis' in window) {
           try { window.speechSynthesis.cancel(); } catch (e) {}
         }
       },
 
-      playAudioUrl(url, rate = 1.0, token = this.speakToken) {
+      playAudioUrl(url, rate = 1.0, token = this.speakToken, useWarmDSP = false) {
         return new Promise((resolve, reject) => {
-          if (!this.audioEl || token !== this.speakToken) return resolve(false);
-          const el = this.audioEl;
+          if (token !== this.speakToken) return resolve(false);
+
+          let el = this.audioEl;
+          if (useWarmDSP && this.staticAudioEl && this.staticAudioEl !== this.audioEl && saveData.warmVoice !== false) {
+            const ctx = getAudioCtx();
+            if (ctx && ctx.state === 'suspended') {
+              ctx.resume().catch(() => {});
+            }
+            if (this.ensureWarmAudioGraph()) {
+              el = this.staticAudioEl;
+            }
+          }
+          if (!el) return resolve(false);
+
           let done = false;
+          const applyRate = () => {
+            try {
+              el.preservesPitch = true;
+              el.mozPreservesPitch = true;
+              el.webkitPreservesPitch = true;
+              el.defaultPlaybackRate = rate;
+              el.playbackRate = rate;
+            } catch (e) {}
+          };
           const finishOk = (val) => {
             if (done) return;
             done = true;
             if (token === this.speakToken) {
               el.onended = null;
               el.onerror = null;
+              el.onloadedmetadata = null;
+              el.onplaying = null;
             }
             resolve(val);
           };
           const finishErr = (err) => {
             if (done) return;
             done = true;
-            // Nếu đã bị hủy do người dùng bấm nút khác thì KHÔNG coi là lỗi fallback!
             if (token !== this.speakToken) return resolve(false);
             el.onended = null;
             el.onerror = null;
+            el.onloadedmetadata = null;
+            el.onplaying = null;
             reject(err);
           };
 
           el.muted = false;
-          el.preservesPitch = true;
-          el.mozPreservesPitch = true;
-          el.webkitPreservesPitch = true;
-          el.playbackRate = rate;
+          applyRate();
+          el.onloadedmetadata = () => { if (token === this.speakToken) applyRate(); };
+          el.onplaying = () => { if (token === this.speakToken) applyRate(); };
           el.onended = () => finishOk(true);
           el.onerror = (e) => finishErr(e || new Error('Audio load error'));
           el.src = url;
+          applyRate(); // Quan trọng: áp lại playbackRate SAU khi đổi src để trình duyệt không reset về 1.0!
           const p = el.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch((err) => finishErr(err));
+          if (p && typeof p.then === 'function') {
+            p.then(() => { if (token === this.speakToken) applyRate(); })
+             .catch((err) => finishErr(err));
           }
         });
       },
@@ -1588,9 +1742,11 @@
           return false;
         }
         const url = hit.rel.startsWith('http') || hit.rel.startsWith('/') ? hit.rel : `audio/${hit.rel}`;
+        const rate = this.getEffectiveStaticRate();
+        const isSameOrigin = !/^https?:\/\//i.test(url);
         try {
-          this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(hit.vid)}`);
-          await this.playAudioUrl(url, saveData.slowRead ? 0.85 : 1.0, token);
+          this.setStatus(`🎙️ Giọng Miền Nam HD (${rate}x${saveData.warmVoice !== false ? ' • Ấm' : ''}) • ${this.getLocalVoiceLabel(hit.vid)}`);
+          await this.playAudioUrl(url, rate, token, isSameOrigin);
           return true;
         } catch (e) {
           if (token !== this.speakToken) return true;
@@ -1607,13 +1763,13 @@
       async playLocalAI(rawText, token) {
         if (location.protocol === 'https:') return false;
         const voice = saveData.localVoiceId || 'nu_mien_nam';
-        const speed = saveData.slowRead ? 0.85 : 1.0;
+        const speed = this.getEffectiveStaticRate();
         const cleanForKey = String(rawText || '').normalize('NFC').trim();
         const cacheKey = `${voice}|${speed.toFixed(2)}|${cleanForKey}`;
 
         if (this.blobCache.has(cacheKey)) {
           this.setStatus(`🎙️ Local AI (Tức thì) • ${this.getLocalVoiceLabel(voice)}`);
-          await this.playAudioUrl(this.blobCache.get(cacheKey), 1.0, token);
+          await this.playAudioUrl(this.blobCache.get(cacheKey), 1.0, token, true);
           return true;
         }
 
@@ -1657,7 +1813,7 @@
           this.localEngineName = eng;
           this.setBusyUI(false);
           this.setStatus(`🎙️ Local AI (${eng}${isCached ? ' • Cache' : ''}) • ${this.getLocalVoiceLabel(voice)}`);
-          await this.playAudioUrl(objUrl, 1.0, token);
+          await this.playAudioUrl(objUrl, 1.0, token, true);
           return true;
         } catch (err) {
           clearTimeout(timer);
@@ -1755,14 +1911,21 @@
             }
           }, 2500);
           const clearT = () => { clearTimeout(timer); this.activeTimers.delete(timer); };
-          this.audioEl.preservesPitch = true;
-          this.audioEl.mozPreservesPitch = true;
-          this.audioEl.webkitPreservesPitch = true;
-          this.audioEl.playbackRate = saveData.slowRead ? 0.82 : 1.0;
+          const onlineRate = saveData.slowRead ? 0.82 : Math.min(1.0, this.getEffectiveStaticRate() + 0.06);
+          const applyR = () => {
+            try {
+              this.audioEl.preservesPitch = true;
+              this.audioEl.mozPreservesPitch = true;
+              this.audioEl.webkitPreservesPitch = true;
+              this.audioEl.defaultPlaybackRate = onlineRate;
+              this.audioEl.playbackRate = onlineRate;
+            } catch (e) {}
+          };
           this.audioEl.oncanplay = () => {
             if (!settled && token === this.speakToken) {
               settled = true;
               clearT();
+              applyR();
               this.setStatus('☁️ Giọng Nữ Online HD (Dự phòng)');
             }
           };
@@ -1779,7 +1942,8 @@
             }
           };
           this.audioEl.src = urls[idx];
-          this.audioEl.play().catch(() => {
+          applyR();
+          this.audioEl.play().then(applyR).catch(() => {
             clearT();
             if (!settled && token === this.speakToken) {
               settled = true;
@@ -1818,7 +1982,7 @@
         try { window.speechSynthesis.cancel(); } catch (e) {}
         const u = new SpeechSynthesisUtterance(chunk);
         u.lang = 'vi-VN';
-        u.rate = saveData.slowRead ? 0.74 : 0.94;
+        u.rate = saveData.slowRead ? 0.74 : Math.min(0.96, this.getEffectiveStaticRate() + 0.04);
         u.pitch = 1.0;
         const v = this.getBestFemaleDeviceVoice();
         if (v) { u.voice = v; this.setStatus(`📱 ${v.name} (Dự phòng)`); }
@@ -2508,6 +2672,20 @@
       if (slowBtn) {
         slowBtn.textContent = saveData.slowRead ? 'Đang bật 🐢' : 'Tắt';
         slowBtn.className = `btn-3d ${saveData.slowRead ? 'btn-emerald' : 'btn-white'} rounded-xl px-3 py-1 text-xs font-black`;
+      }
+      const warmBtn = document.getElementById('btn-warm-toggle');
+      if (warmBtn) {
+        const wOn = saveData.warmVoice !== false;
+        warmBtn.textContent = wOn ? 'Đang bật ✨' : 'Tắt';
+        warmBtn.className = `btn-3d ${wOn ? 'btn-emerald' : 'btn-white'} rounded-xl px-3 py-1 text-xs font-black shrink-0`;
+      }
+      const spRange = document.getElementById('voice-speed-range');
+      const spVal = document.getElementById('voice-speed-val');
+      const spNum = (Number.isFinite(Number(saveData.voiceSpeed)) ? Number(saveData.voiceSpeed) : 0.88);
+      if (spRange) spRange.value = spNum.toFixed(2);
+      if (spVal) {
+        const tag = spNum <= 0.80 ? 'Rất chậm' : (spNum <= 0.92 ? 'Vừa chậm' : (spNum < 0.99 ? 'Tự nhiên' : 'Tốc độ gốc'));
+        spVal.textContent = `${spNum.toFixed(2)}x (${tag})`;
       }
       const defaultTurtleHTML = renderTurtleDefault();
       const hudEl = document.getElementById('hud-turtle-mini');
@@ -3595,6 +3773,28 @@
       SFX.pop();
       const who = saveData.localVoiceId === 'nam_mien_nam' ? 'Chú Minh' : 'Cô Mai';
       speakVi(`Xin chào bé yêu! ${who} và bé Rùa Biển chúc con học thật giỏi môn Tiếng Việt lớp 1 nha!`);
+    }
+
+    function onVoiceSpeedInput(val) {
+      const sp = Math.max(0.72, Math.min(1.05, parseFloat(val) || 0.88));
+      const spVal = document.getElementById('voice-speed-val');
+      if (spVal) {
+        const tag = sp <= 0.80 ? 'Rất chậm' : (sp <= 0.92 ? 'Vừa chậm' : (sp < 0.99 ? 'Tự nhiên' : 'Tốc độ gốc'));
+        spVal.textContent = `${sp.toFixed(2)}x (${tag})`;
+      }
+    }
+
+    function onVoiceSpeedChange(val) {
+      SFX.pop();
+      saveData.voiceSpeed = Math.max(0.72, Math.min(1.05, parseFloat(val) || 0.88));
+      persistSave();
+    }
+
+    function toggleWarmVoice() {
+      SFX.pop();
+      saveData.warmVoice = !(saveData.warmVoice !== false);
+      NaturalFemaleVoiceEngine.syncWarmGraphMode();
+      persistSave();
     }
 
     function toggleSlowRead() {
