@@ -1,0 +1,20 @@
+HƯỚNG DẪN ĐẨY LÊN GITHUB & BẤM ACTIONS -> DEPLOY (2 PHÚT XONG NGAY!)
+======================================================================
+Thư mục này đã chứa ĐẦY ĐỦ 100% mọi thứ cần thiết:
+  • index.html                          (Đã tích hợp sẵn giọng AI Miền Nam tĩnh)
+  • audio/manifest.json + audio/*.mp3   (Toàn bộ câu thoại giọng Miền Nam người thật)
+  • img/ + favicon.png                  (Tự động sao chép từ thư mục game gốc)
+  • .nojekyll                           (Đảm bảo GitHub Pages phục vụ đủ mọi file)
+  • .github/workflows/deploy-pages.yml  (Tự tạo sẵn luồng Deploy trong tab Actions)
+
+CÁCH 1 — ĐẨY 1 LẦN HẾT TOÀN BỘ FILE (KHUYÊN DÙNG — TRÁNH GIỚI HẠN 100 FILE CỦA WEB GITHUB):
+  - Bấm nút "Đẩy lên GitHub (1 Click)" ngay trong Tool, HOẶC bấm đúp file "Day_Len_GitHub.bat"
+    trong thư mục này và dán link kho GitHub của bạn (vd: https://github.com/ten/rua-bien.git).
+
+CÁCH 2 — DÙNG GITHUB DESKTOP (KÉO THẢ KHÔNG CẦN GÕ LỆNH):
+  - Mở GitHub Desktop -> Add Local Repository -> chọn thư mục này -> Publish / Push origin.
+
+SAU KHI UPLOAD LÊN GITHUB XONG:
+  1. Vào kho chứa trên GitHub -> tab Settings -> Pages -> mục Source chọn "GitHub Actions".
+  2. Chuyển sang tab Actions -> chọn "Deploy to GitHub Pages" -> bấm "Run workflow" (nếu nó chưa tự chạy).
+  3. Chờ ~30 giây hiện dấu tích xanh là có link web chơi mượt trên PC, iPhone & Android!
