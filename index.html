@@ -1207,8 +1207,11 @@
       localEngineName: '',
       localVoicesInfo: [],
       staticManifest: null,
+      manifestPromise: null,
       blobCache: new Map(),
       abortCtrl: null,
+      activeTimers: new Set(),
+      answerTimer: null,
       speakToken: 0,
       MALE_BLACKLIST: ['microsoft an', 'namminh', 'nam minh', 'david', 'mark', 'george', 'male', 'guy', 'daniel', 'alex'],
 
@@ -1218,11 +1221,21 @@
           if (this.unlocked) return;
           this.unlocked = true;
           getAudioCtx();
-          if (this.audioEl) {
+          // Chỉ mở khóa audio khi chưa có lệnh đọc nào đang chạy (tránh ngắt tiếng lần bấm đầu tiên)
+          if (this.audioEl && this.speakToken === 0) {
             this.audioEl.muted = true;
-            this.audioEl.play().catch(() => {});
-            this.audioEl.pause();
-            this.audioEl.muted = false;
+            const p = this.audioEl.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => {
+                if (this.speakToken === 0) {
+                  this.audioEl.pause();
+                  this.audioEl.currentTime = 0;
+                }
+                this.audioEl.muted = false;
+              }).catch(() => { this.audioEl.muted = false; });
+            } else {
+              this.audioEl.muted = false;
+            }
           }
           if ('speechSynthesis' in window) window.speechSynthesis.getVoices();
         };
@@ -1230,10 +1243,30 @@
         if ('speechSynthesis' in window) {
           window.speechSynthesis.onvoiceschanged = () => { window.speechSynthesis.getVoices(); };
         }
-        // Tự động nạp manifest gói audio tĩnh (nếu sau này xuất lên GitHub Pages)
-        this.loadStaticManifest();
-        // Tự động kiểm tra Local AI Server (VietSouthAI-TTS) khi mở game
-        this.checkLocalHealth(true);
+        // Nạp manifest gói audio tĩnh (ưu tiên số 1 trên GitHub Pages)
+        this.manifestPromise = this.loadStaticManifest();
+        // Chỉ tự dò Local AI Server khi chạy cục bộ (http / file), tránh treo mixed-content trên GitHub HTTPS
+        if (location.protocol !== 'https:') {
+          this.checkLocalHealth(true);
+        }
+      },
+
+      addTimer(fn, ms) {
+        const id = setTimeout(() => {
+          this.activeTimers.delete(id);
+          fn();
+        }, ms);
+        this.activeTimers.add(id);
+        return id;
+      },
+
+      clearAllTimers() {
+        this.activeTimers.forEach(id => clearTimeout(id));
+        this.activeTimers.clear();
+        if (this.answerTimer) {
+          clearTimeout(this.answerTimer);
+          this.answerTimer = null;
+        }
       },
 
       getServerUrl() {
@@ -1244,13 +1277,89 @@
         return vid === 'nam_mien_nam' ? 'Chú Minh (Nam Miền Nam)' : 'Cô Mai (Nữ Miền Nam)';
       },
 
+      normStaticKey(text) {
+        return String(text || '')
+          .normalize('NFC')
+          .trim()
+          .toLowerCase()
+          .replace(/\s+/g, ' ');
+      },
+
+      looseKey(text) {
+        return this.normStaticKey(text)
+          .replace(/[.,!?;:'"“”‘’()–—]/g, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+      },
+
+      getStaticVoiceEntry(rawText) {
+        if (!this.staticManifest) return null;
+        const preferred = saveData.localVoiceId || 'nu_mien_nam';
+        const voiceOrder = [preferred, ...Object.keys(this.staticManifest).filter(v => v !== preferred)];
+        const exactKey = this.normStaticKey(rawText);
+        if (!exactKey) return null;
+
+        // 1. Khớp chính xác 100%
+        for (const vid of voiceOrder) {
+          const map = this.staticManifest[vid];
+          if (map && map[exactKey]) {
+            return { vid, rel: map[exactKey] };
+          }
+        }
+        // 2. Khớp linh hoạt (phòng trường hợp lệch nhẹ dấu câu / khoảng trắng)
+        const targetLoose = this.looseKey(rawText);
+        if (targetLoose) {
+          for (const vid of voiceOrder) {
+            const map = this.staticManifest[vid];
+            if (!map) continue;
+            for (const k of Object.keys(map)) {
+              if (this.looseKey(k) === targetLoose) {
+                return { vid, rel: map[k] };
+              }
+            }
+          }
+        }
+        return null;
+      },
+
+      getStaticTotalCount() {
+        if (!this.staticManifest) return 0;
+        const vid = saveData.localVoiceId || 'nu_mien_nam';
+        if (this.staticManifest[vid]) return Object.keys(this.staticManifest[vid]).length;
+        const firstKey = Object.keys(this.staticManifest)[0];
+        return firstKey && this.staticManifest[firstKey] ? Object.keys(this.staticManifest[firstKey]).length : 0;
+      },
+
       async loadStaticManifest() {
         try {
-          if (location.protocol === 'file:') return;
-          const res = await fetch('audio/manifest.json', { cache: 'no-cache' });
-          if (res.ok) this.staticManifest = await res.json();
+          if (location.protocol === 'file:') return null;
+          const res = await fetch(`audio/manifest.json?v=${Date.now()}`, { cache: 'no-store' });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (!data || typeof data !== 'object') return null;
+          this.staticManifest = data;
+
+          // Nếu người dùng từng lưu chế độ cũ ('online') nhưng nay đã có gói MP3 Miền Nam tĩnh -> tự nâng lên 'local_ai'
+          const total = this.getStaticTotalCount();
+          if (total > 0) {
+            if (!saveData.voiceMode || saveData.voiceMode === 'online') {
+              saveData.voiceMode = 'local_ai';
+            }
+            const vid = this.staticManifest[saveData.localVoiceId || 'nu_mien_nam']
+              ? (saveData.localVoiceId || 'nu_mien_nam')
+              : Object.keys(this.staticManifest)[0];
+            this.setDotState('online');
+            this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(vid)}`);
+            const healthEl = document.getElementById('local-ai-health-text');
+            if (healthEl) {
+              healthEl.textContent = `🟢 Đang dùng gói Audio MP3 Miền Nam tĩnh (${total} câu thoại) — chạy mượt trên Web & iPhone!`;
+              healthEl.className = 'text-[11px] text-emerald-700 font-extrabold';
+            }
+          }
+          return data;
         } catch (e) {
           this.staticManifest = null;
+          return null;
         }
       },
 
@@ -1268,23 +1377,39 @@
         if (isBusy) {
           this.setDotState('busy');
           if (btnSpeak) btnSpeak.style.opacity = '0.82';
-          if (btnTest) btnTest.textContent = '⏳ Local AI đang tạo giọng...';
+          if (btnTest) btnTest.textContent = '⏳ Đang tải giọng Miền Nam...';
         } else {
-          this.setDotState(this.localAvailable ? 'online' : 'off');
+          const isOnline = this.localAvailable || this.getStaticTotalCount() > 0;
+          this.setDotState(isOnline ? 'online' : 'off');
           if (btnSpeak) btnSpeak.style.opacity = '';
           if (btnTest) btnTest.textContent = '🔊 Nghe thử giọng Miền Nam';
         }
       },
 
       async checkLocalHealth(silent = false) {
-        const url = this.getServerUrl();
         const healthEl = document.getElementById('local-ai-health-text');
+        const staticCnt = this.getStaticTotalCount();
+        // Trên GitHub Pages (HTTPS) khi đã có gói MP3 tĩnh thì báo sẵn sàng ngay, không gọi http://127.0.0.1
+        if (location.protocol === 'https:' && staticCnt > 0) {
+          const vid = this.staticManifest[saveData.localVoiceId || 'nu_mien_nam']
+            ? (saveData.localVoiceId || 'nu_mien_nam')
+            : Object.keys(this.staticManifest)[0];
+          this.setDotState('online');
+          this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(vid)}`);
+          if (healthEl) {
+            healthEl.textContent = `🟢 Đang dùng gói Audio MP3 Miền Nam tĩnh (${staticCnt} câu thoại) — không cần bật máy tính!`;
+            healthEl.className = 'text-[11px] text-emerald-700 font-extrabold';
+          }
+          return true;
+        }
+
+        const url = this.getServerUrl();
         if (!silent && healthEl) {
           healthEl.textContent = `⏳ Đang kiểm tra ${url}/api/health ...`;
           healthEl.className = 'text-[11px] text-amber-700';
         }
         const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 2000);
+        const timer = setTimeout(() => ctrl.abort(), 1800);
         try {
           const res = await fetch(`${url}/api/health`, { signal: ctrl.signal, cache: 'no-store' });
           clearTimeout(timer);
@@ -1322,16 +1447,28 @@
         } catch (err) {
           clearTimeout(timer);
           this.localAvailable = false;
+          if (staticCnt > 0) {
+            const vid = this.staticManifest[saveData.localVoiceId || 'nu_mien_nam']
+              ? (saveData.localVoiceId || 'nu_mien_nam')
+              : Object.keys(this.staticManifest)[0];
+            this.setDotState('online');
+            this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(vid)}`);
+            if (healthEl) {
+              healthEl.textContent = `🟢 Đang dùng gói Audio MP3 Miền Nam tĩnh (${staticCnt} câu) — không cần bật máy tính!`;
+              healthEl.className = 'text-[11px] text-emerald-700 font-extrabold';
+            }
+            return true;
+          }
           this.setDotState('off');
           if (healthEl) {
-            healthEl.textContent = `🔴 Chưa bật Local AI Server (${url}) — game tự dùng giọng dự phòng Online/Thiết bị.`;
+            healthEl.textContent = `🔴 Chưa tìm thấy gói MP3 tĩnh hoặc Local AI — đang dùng giọng dự phòng Online/Thiết bị.`;
             healthEl.className = 'text-[11px] text-rose-600 font-bold';
           }
           return false;
         }
       },
 
-      // Chuẩn hóa nhẹ cho TTS online/thiết bị
+      // Chuẩn hóa nhẹ cho TTS online/thiết bị (chỉ dùng khi dự phòng)
       cleanText(text) {
         return String(text || '')
           .normalize('NFC')
@@ -1380,6 +1517,7 @@
         this.speakToken++;
         this.queue = [];
         this.speaking = false;
+        this.clearAllTimers();
         if (this.abortCtrl) {
           try { this.abortCtrl.abort(); } catch (e) {}
           this.abortCtrl = null;
@@ -1389,59 +1527,100 @@
           this.audioEl.onended = null;
           this.audioEl.onerror = null;
           this.audioEl.oncanplay = null;
-          try { this.audioEl.pause(); this.audioEl.currentTime = 0; } catch (e) {}
+          this.audioEl.onplaying = null;
+          try {
+            this.audioEl.pause();
+            this.audioEl.currentTime = 0;
+          } catch (e) {}
         }
-        if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
       },
 
       playAudioUrl(url, rate = 1.0, token = this.speakToken) {
         return new Promise((resolve, reject) => {
           if (!this.audioEl || token !== this.speakToken) return resolve(false);
-          this.audioEl.preservesPitch = true;
-          this.audioEl.mozPreservesPitch = true;
-          this.audioEl.webkitPreservesPitch = true;
-          this.audioEl.playbackRate = rate;
-          this.audioEl.onended = () => resolve(true);
-          this.audioEl.onerror = (e) => reject(e);
-          this.audioEl.src = url;
-          this.audioEl.play().catch(reject);
+          const el = this.audioEl;
+          let done = false;
+          const finishOk = (val) => {
+            if (done) return;
+            done = true;
+            if (token === this.speakToken) {
+              el.onended = null;
+              el.onerror = null;
+            }
+            resolve(val);
+          };
+          const finishErr = (err) => {
+            if (done) return;
+            done = true;
+            // Nếu đã bị hủy do người dùng bấm nút khác thì KHÔNG coi là lỗi fallback!
+            if (token !== this.speakToken) return resolve(false);
+            el.onended = null;
+            el.onerror = null;
+            reject(err);
+          };
+
+          el.muted = false;
+          el.preservesPitch = true;
+          el.mozPreservesPitch = true;
+          el.webkitPreservesPitch = true;
+          el.playbackRate = rate;
+          el.onended = () => finishOk(true);
+          el.onerror = (e) => finishErr(e || new Error('Audio load error'));
+          el.src = url;
+          const p = el.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch((err) => finishErr(err));
+          }
         });
       },
 
       async tryStaticPack(rawText, token) {
-        const vid = saveData.localVoiceId || 'nu_mien_nam';
-        if (!this.staticManifest || !this.staticManifest[vid]) return false;
-        const key = String(rawText || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
-        const rel = this.staticManifest[vid][key];
-        if (!rel) return false;
+        if (!this.staticManifest && this.manifestPromise) {
+          try { await this.manifestPromise; } catch (e) {}
+        }
+        if (token !== this.speakToken) return true;
+        const hit = this.getStaticVoiceEntry(rawText);
+        if (!hit) {
+          console.warn('[VietSouthTTS] Không có câu này trong audio/manifest.json:', this.normStaticKey(rawText));
+          return false;
+        }
+        const url = hit.rel.startsWith('http') || hit.rel.startsWith('/') ? hit.rel : `audio/${hit.rel}`;
         try {
-          const url = rel.startsWith('http') || rel.startsWith('/') ? rel : `audio/${rel}`;
-          this.setStatus(`📦 Audio Miền Nam tĩnh • ${this.getLocalVoiceLabel(vid)}`);
+          this.setStatus(`🎙️ Giọng Miền Nam HD • ${this.getLocalVoiceLabel(hit.vid)}`);
           await this.playAudioUrl(url, saveData.slowRead ? 0.85 : 1.0, token);
           return true;
         } catch (e) {
+          if (token !== this.speakToken) return true;
+          console.warn(`[VietSouthTTS] Không phát được file MP3 tĩnh (${url}):`, e);
+          const healthEl = document.getElementById('local-ai-health-text');
+          if (healthEl) {
+            healthEl.textContent = `⚠️ Không tải được file ${url} trên máy chủ (404) — đã chuyển giọng dự phòng cho câu này.`;
+            healthEl.className = 'text-[11px] text-amber-700 font-bold';
+          }
           return false;
         }
       },
 
       async playLocalAI(rawText, token) {
+        if (location.protocol === 'https:') return false;
         const voice = saveData.localVoiceId || 'nu_mien_nam';
         const speed = saveData.slowRead ? 0.85 : 1.0;
         const cleanForKey = String(rawText || '').normalize('NFC').trim();
         const cacheKey = `${voice}|${speed.toFixed(2)}|${cleanForKey}`;
 
-        // 1. Nếu đã có trong RAM Cache của phiên chơi -> phát ngay 0ms!
         if (this.blobCache.has(cacheKey)) {
           this.setStatus(`🎙️ Local AI (Tức thì) • ${this.getLocalVoiceLabel(voice)}`);
           await this.playAudioUrl(this.blobCache.get(cacheKey), 1.0, token);
           return true;
         }
 
-        // 2. Gọi Local AI Server (http://127.0.0.1:8765/api/tts)
         const ctrl = new AbortController();
         this.abortCtrl = ctrl;
-        const timeoutMs = this.localAvailable ? 45000 : 3000;
-        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        const timeoutMs = this.localAvailable ? 45000 : 2200;
+        const timer = this.addTimer(() => ctrl.abort(), timeoutMs);
         this.setBusyUI(true);
         try {
           const res = await fetch(`${this.getServerUrl()}/api/tts`, {
@@ -1457,13 +1636,14 @@
             signal: ctrl.signal
           });
           clearTimeout(timer);
+          this.activeTimers.delete(timer);
           if (!res.ok) {
             let detail = `HTTP ${res.status}`;
             try { const errJ = await res.json(); if (errJ.detail) detail = errJ.detail; } catch (e) {}
             throw new Error(detail);
           }
           const blob = await res.blob();
-          if (token !== this.speakToken) return true; // Đã bị hủy do chuyển câu
+          if (token !== this.speakToken) return true;
           const objUrl = URL.createObjectURL(blob);
           this.blobCache.set(cacheKey, objUrl);
           if (this.blobCache.size > 120) {
@@ -1481,17 +1661,11 @@
           return true;
         } catch (err) {
           clearTimeout(timer);
+          this.activeTimers.delete(timer);
           this.setBusyUI(false);
-          if (err && err.name === 'AbortError' && token !== this.speakToken) {
-            return true; // Người dùng bấm câu khác, không fallback
-          }
+          if (token !== this.speakToken) return true;
           this.localAvailable = false;
           this.setDotState('off');
-          const healthEl = document.getElementById('local-ai-health-text');
-          if (healthEl) {
-            healthEl.textContent = `🔴 Local AI chưa phản hồi (${err.message || 'Offline'}) — đã tự chuyển giọng dự phòng.`;
-            healthEl.className = 'text-[11px] text-rose-600 font-bold';
-          }
           return false;
         } finally {
           if (this.abortCtrl === ctrl) this.abortCtrl = null;
@@ -1504,112 +1678,153 @@
         const token = this.speakToken;
         const mode = saveData.voiceMode || 'local_ai';
 
-        // Tầng 0: Nếu có gói Audio tĩnh (khi đẩy lên GitHub Pages sau này)
-        if (this.staticManifest && (mode === 'local_ai' || mode === 'auto')) {
+        // Tầng 0: Ưu tiên tuyệt đối gói Audio MP3 Miền Nam tĩnh (audio/manifest.json)
+        if (mode === 'local_ai' || mode === 'auto') {
           const playedStatic = await this.tryStaticPack(text, token);
           if (playedStatic || token !== this.speakToken) return;
         }
 
-        // Tầng 1: Ưu tiên Local AI Miền Nam (Cô Mai / Chú Minh) khi chọn 'local_ai' hoặc 'auto'
-        if (mode === 'local_ai' || (mode === 'auto' && this.localAvailable !== false)) {
+        // Tầng 1: Local AI Server cục bộ (chỉ khi chạy trên máy tính http://127.0.0.1)
+        if (location.protocol !== 'https:' && (mode === 'local_ai' || (mode === 'auto' && this.localAvailable !== false))) {
           const ok = await this.playLocalAI(text, token);
           if (ok || token !== this.speakToken) return;
         }
 
-        // Tầng 2: Fallback mượt sang bộ đọc Online / FPT / Thiết bị (không bao giờ im lặng)
+        if (token !== this.speakToken) return;
+
+        // Tầng 2: Fallback đơn luồng có kiểm tra speakToken tuyệt đối (không bao giờ đọc chồng 2 giọng!)
         const chunks = this.splitChunks(text);
         if (!chunks.length) return;
         this.queue = chunks;
         this.speaking = true;
-        this.playNext();
+        this.playNext(token);
       },
 
-      playNext() {
-        if (!this.speaking || !this.queue.length) { this.speaking = false; return; }
+      playNext(token) {
+        if (token !== this.speakToken || !this.speaking || !this.queue.length) {
+          if (token === this.speakToken) this.speaking = false;
+          return;
+        }
         const chunk = this.queue.shift();
         const mode = saveData.voiceMode || 'local_ai';
 
         if (mode === 'fpt' && saveData.fptKey) {
-          this.playFPT(chunk).catch(() => this.playSmartFallback(chunk));
+          this.playFPT(chunk, token).catch(() => {
+            if (token === this.speakToken) this.playSmartFallback(chunk, token);
+          });
         } else if (mode === 'device') {
-          this.playDeviceVoice(chunk, true);
+          this.playDeviceVoice(chunk, true, token);
         } else if (mode === 'online') {
-          this.playOnlineMirrors(chunk).catch(() => this.playDeviceVoice(chunk, true));
+          this.playOnlineMirrors(chunk, token).catch(() => {
+            if (token === this.speakToken) this.playDeviceVoice(chunk, true, token);
+          });
         } else {
           const devVoice = this.getBestFemaleDeviceVoice();
           const nameLow = devVoice ? (devVoice.name || '').toLowerCase() : '';
           const isPremiumDevice = devVoice && (nameLow.includes('hoaimy') || nameLow.includes('linh') || nameLow.includes('google'));
           if (isPremiumDevice) {
-            this.playDeviceVoice(chunk, false);
+            this.playDeviceVoice(chunk, false, token);
           } else {
-            this.playOnlineMirrors(chunk).catch(() => this.playDeviceVoice(chunk, true));
+            this.playOnlineMirrors(chunk, token).catch(() => {
+              if (token === this.speakToken) this.playDeviceVoice(chunk, true, token);
+            });
           }
         }
       },
 
-      playSmartFallback(chunk) {
-        this.playOnlineMirrors(chunk).catch(() => this.playDeviceVoice(chunk, true));
+      playSmartFallback(chunk, token) {
+        if (token !== this.speakToken) return;
+        this.playOnlineMirrors(chunk, token).catch(() => {
+          if (token === this.speakToken) this.playDeviceVoice(chunk, true, token);
+        });
       },
 
-      playOnlineMirrors(chunk) {
+      playOnlineMirrors(chunk, token) {
         const urls = [
           `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=vi&q=${encodeURIComponent(chunk)}`,
           `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=vi&q=${encodeURIComponent(chunk)}`
         ];
         const tryUrl = (idx) => new Promise((resolve, reject) => {
+          if (token !== this.speakToken) return resolve(false);
           if (idx >= urls.length || !this.audioEl) return reject(new Error('No mirror'));
           let settled = false;
-          const timer = setTimeout(() => {
-            if (!settled) { settled = true; tryUrl(idx + 1).then(resolve).catch(reject); }
+          const timer = this.addTimer(() => {
+            if (!settled && token === this.speakToken) {
+              settled = true;
+              tryUrl(idx + 1).then(resolve).catch(reject);
+            }
           }, 2500);
+          const clearT = () => { clearTimeout(timer); this.activeTimers.delete(timer); };
           this.audioEl.preservesPitch = true;
           this.audioEl.mozPreservesPitch = true;
           this.audioEl.webkitPreservesPitch = true;
           this.audioEl.playbackRate = saveData.slowRead ? 0.82 : 1.0;
           this.audioEl.oncanplay = () => {
-            if (!settled) { settled = true; clearTimeout(timer); this.setStatus('☁️ Giọng Nữ Online HD (Dự phòng)'); }
+            if (!settled && token === this.speakToken) {
+              settled = true;
+              clearT();
+              this.setStatus('☁️ Giọng Nữ Online HD (Dự phòng)');
+            }
           };
-          this.audioEl.onended = () => { resolve(); this.playNext(); };
+          this.audioEl.onended = () => {
+            clearT();
+            resolve(true);
+            if (token === this.speakToken) this.playNext(token);
+          };
           this.audioEl.onerror = () => {
-            if (!settled) { settled = true; clearTimeout(timer); tryUrl(idx + 1).then(resolve).catch(reject); }
+            clearT();
+            if (!settled && token === this.speakToken) {
+              settled = true;
+              tryUrl(idx + 1).then(resolve).catch(reject);
+            }
           };
           this.audioEl.src = urls[idx];
           this.audioEl.play().catch(() => {
-            if (!settled) { settled = true; clearTimeout(timer); tryUrl(idx + 1).then(resolve).catch(reject); }
+            clearT();
+            if (!settled && token === this.speakToken) {
+              settled = true;
+              tryUrl(idx + 1).then(resolve).catch(reject);
+            }
           });
         });
         return tryUrl(0);
       },
 
-      async playFPT(chunk) {
+      async playFPT(chunk, token) {
+        if (token !== this.speakToken) return;
         const res = await fetch('https://api.fpt.ai/hmi/tts/v5', {
           method: 'POST',
           headers: { 'api-key': saveData.fptKey, 'voice': 'lannhi', 'speed': saveData.slowRead ? '-2' : '0' },
           body: chunk
         });
         const data = await res.json();
-        if (!data || !data.async) throw new Error('FPT failed');
-        await new Promise(r => setTimeout(r, 700));
+        if (!data || !data.async || token !== this.speakToken) throw new Error('FPT failed');
+        await new Promise(r => this.addTimer(r, 700));
+        if (token !== this.speakToken) return;
         return new Promise((resolve, reject) => {
-          this.audioEl.onended = () => { resolve(); this.playNext(); };
-          this.audioEl.onerror = () => reject(new Error('FPT audio err'));
+          this.audioEl.onended = () => { resolve(); if (token === this.speakToken) this.playNext(token); };
+          this.audioEl.onerror = () => { if (token === this.speakToken) reject(new Error('FPT audio err')); else resolve(); };
           this.audioEl.src = data.async;
           this.setStatus('🌺 Cô Lan Nhi Miền Nam (FPT.AI)');
-          this.audioEl.play().catch(reject);
+          this.audioEl.play().catch((e) => { if (token === this.speakToken) reject(e); else resolve(); });
         });
       },
 
-      playDeviceVoice(chunk, isFallback) {
-        if (!('speechSynthesis' in window)) { this.speaking = false; return; }
+      playDeviceVoice(chunk, isFallback, token) {
+        if (token !== this.speakToken || !('speechSynthesis' in window)) {
+          if (token === this.speakToken) this.speaking = false;
+          return;
+        }
+        try { window.speechSynthesis.cancel(); } catch (e) {}
         const u = new SpeechSynthesisUtterance(chunk);
         u.lang = 'vi-VN';
         u.rate = saveData.slowRead ? 0.74 : 0.94;
         u.pitch = 1.0;
         const v = this.getBestFemaleDeviceVoice();
-        if (v) { u.voice = v; this.setStatus(`📱 ${v.name}`); }
-        else { this.setStatus(isFallback ? '📱 Giọng hệ thống Tiếng Việt' : '📱 Giọng thiết bị'); }
-        u.onend = () => this.playNext();
-        u.onerror = () => this.playNext();
+        if (v) { u.voice = v; this.setStatus(`📱 ${v.name} (Dự phòng)`); }
+        else { this.setStatus(isFallback ? '📱 Giọng hệ thống (Dự phòng)' : '📱 Giọng thiết bị (Dự phòng)'); }
+        u.onend = () => { if (token === this.speakToken) this.playNext(token); };
+        u.onerror = () => { if (token === this.speakToken) this.playNext(token); };
         window.speechSynthesis.speak(u);
       },
 
@@ -3245,7 +3460,7 @@
         document.getElementById('fb-icon').textContent = '🌟';
         document.getElementById('fb-title').textContent = customTitle || ['Tuyệt vời quá!', 'Con giỏi lắm!', 'Chính xác rồi!', 'Xuất sắc luôn!'][Math.floor(Math.random() * 4)];
         document.getElementById('fb-desc').textContent = explain || 'Con trả lời rất đúng!';
-        if (q.answerSpeech) setTimeout(() => speakVi(q.answerSpeech), 250);
+        if (q.answerSpeech) { if (NaturalFemaleVoiceEngine.answerTimer) clearTimeout(NaturalFemaleVoiceEngine.answerTimer); NaturalFemaleVoiceEngine.answerTimer = setTimeout(() => { NaturalFemaleVoiceEngine.answerTimer = null; speakVi(q.answerSpeech); }, 250); }
       } else {
         s.streak = 0;
         SFX.wrong();
@@ -3534,218 +3749,5 @@
     }
     window.addEventListener('load', bootGame);
   </script>
-<!-- VIETSOUTH_STATIC_AUDIO_PATCH_START -->
-<script id="vietsouth-static-audio-hook">
-(function () {
-  'use strict';
-  const PACK_VOICES = ["nu_mien_nam"];
-  const DEFAULT_VOICE = "nu_mien_nam";
-  const VOICE_LABELS = {
-    nu_mien_nam: 'Cô Mai (Nữ Miền Nam)',
-    nam_mien_nam: 'Chú Minh (Nam Miền Nam)'
-  };
-
-  let manifest = null;
-  let manifestLoaded = false;
-  let activeAudio = null;
-  let playToken = 0;
-
-  function normKey(text) {
-    return String(text || '').normalize('NFC').trim().toLowerCase().replace(/\s+/g, ' ');
-  }
-
-  function getSelectedVoice() {
-    try {
-      if (typeof saveData !== 'undefined' && saveData.localVoiceId && PACK_VOICES.includes(saveData.localVoiceId)) {
-        return saveData.localVoiceId;
-      }
-      const saved = localStorage.getItem('vietsouth_static_voice');
-      if (saved && PACK_VOICES.includes(saved)) return saved;
-    } catch (e) {}
-    return DEFAULT_VOICE;
-  }
-
-  function setSelectedVoice(vid) {
-    if (!PACK_VOICES.includes(vid)) return;
-    try {
-      localStorage.setItem('vietsouth_static_voice', vid);
-      if (typeof saveData !== 'undefined') {
-        saveData.localVoiceId = vid;
-        if (typeof persistSave === 'function') persistSave();
-      }
-    } catch (e) {}
-    updateStatusUI();
-  }
-
-  function getAudioEl() {
-    if (!activeAudio) {
-      activeAudio = document.getElementById('ttsAudio') || new Audio();
-      activeAudio.preload = 'auto';
-    }
-    return activeAudio;
-  }
-
-  function updateStatusUI() {
-    const vid = getSelectedVoice();
-    const label = VOICE_LABELS[vid] || vid;
-    const cnt = manifest && manifest[vid] ? Object.keys(manifest[vid]).length : 0;
-    const statusEl = document.getElementById('voice-status-text');
-    if (statusEl && cnt > 0) statusEl.textContent = '🎙️ Giọng Miền Nam HD • ' + label;
-    const healthEl = document.getElementById('local-ai-health-text');
-    if (healthEl && cnt > 0) {
-      healthEl.textContent = '🟢 Đã nạp sẵn ' + cnt + ' câu thoại MP3 Miền Nam tĩnh — chạy siêu nhanh trên Web & iPhone!';
-      healthEl.className = 'text-[11px] text-emerald-700 font-extrabold';
-    }
-    const dot = document.getElementById('hud-local-dot');
-    if (dot && cnt > 0) {
-      dot.classList.remove('busy');
-      dot.classList.add('online');
-    }
-    const bNu = document.getElementById('vs-static-nu') || document.getElementById('btn-lv-nu');
-    const bNam = document.getElementById('vs-static-nam') || document.getElementById('btn-lv-nam');
-    if (bNu) bNu.className = 'btn-3d ' + (vid === 'nu_mien_nam' ? 'btn-emerald' : 'btn-white') + ' rounded-xl py-2 px-2.5 text-xs font-black';
-    if (bNam) bNam.className = 'btn-3d ' + (vid === 'nam_mien_nam' ? 'btn-cyan' : 'btn-white') + ' rounded-xl py-2 px-2.5 text-xs font-black';
-  }
-
-  function injectVoiceButtonsIfNeeded() {
-    const modal = document.getElementById('modal-voice');
-    if (!modal || document.getElementById('btn-lv-nu') || document.getElementById('vs-static-box')) return;
-    if (PACK_VOICES.length < 1) return;
-    const inner = modal.querySelector('.play-panel');
-    if (!inner) return;
-    const box = document.createElement('div');
-    box.id = 'vs-static-box';
-    box.className = 'bg-emerald-50 border-2 border-emerald-300 rounded-2xl p-3 flex flex-col gap-2';
-    const btns = [];
-    if (PACK_VOICES.includes('nu_mien_nam')) {
-      btns.push('<button id="vs-static-nu" class="btn-3d btn-emerald rounded-xl py-2 px-2.5 text-xs font-black">👩 Cô Mai (Nữ Miền Nam)</button>');
-    }
-    if (PACK_VOICES.includes('nam_mien_nam')) {
-      btns.push('<button id="vs-static-nam" class="btn-3d btn-white rounded-xl py-2 px-2.5 text-xs font-black">👨 Chú Minh (Nam Miền Nam)</button>');
-    }
-    box.innerHTML =
-      '<div class="text-xs font-black text-emerald-900">🎙️ Giọng AI Miền Nam tích hợp sẵn (Offline/GitHub):</div>' +
-      '<div class="grid ' + (btns.length > 1 ? 'grid-cols-2' : 'grid-cols-1') + ' gap-2">' + btns.join('') + '</div>';
-    const refChild = inner.children[2] || null;
-    inner.insertBefore(box, refChild);
-    const bNu = document.getElementById('vs-static-nu');
-    const bNam = document.getElementById('vs-static-nam');
-    if (bNu) bNu.onclick = () => { setSelectedVoice('nu_mien_nam'); if (typeof SFX !== 'undefined') SFX.pop(); };
-    if (bNam) bNam.onclick = () => { setSelectedVoice('nam_mien_nam'); if (typeof SFX !== 'undefined') SFX.pop(); };
-  }
-
-  const manifestPromise = fetch('audio/manifest.json?v=' + Date.now(), { cache: 'no-cache' })
-    .then(r => (r.ok ? r.json() : null))
-    .then(data => {
-      manifest = data;
-      manifestLoaded = true;
-      if (typeof NaturalFemaleVoiceEngine !== 'undefined' && data) {
-        NaturalFemaleVoiceEngine.staticManifest = data;
-      }
-      injectVoiceButtonsIfNeeded();
-      updateStatusUI();
-      return data;
-    })
-    .catch(() => {
-      manifestLoaded = true;
-      return null;
-    });
-
-  function lookupStaticUrl(text) {
-    if (!manifest) return null;
-    const key = normKey(text);
-    if (!key) return null;
-    const vid = getSelectedVoice();
-    let rel = manifest[vid] && manifest[vid][key];
-    if (!rel) {
-      for (const v of PACK_VOICES) {
-        if (manifest[v] && manifest[v][key]) { rel = manifest[v][key]; break; }
-      }
-    }
-    if (!rel) return null;
-    return rel.startsWith('http') || rel.startsWith('/') ? rel : ('audio/' + rel);
-  }
-
-  function playStaticMp3(url) {
-    return new Promise((resolve, reject) => {
-      const tok = ++playToken;
-      const el = getAudioEl();
-      try { el.pause(); el.currentTime = 0; } catch (e) {}
-      if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
-      const slow = (typeof saveData !== 'undefined' && saveData.slowRead) ? 0.85 : 1.0;
-      el.preservesPitch = true;
-      el.mozPreservesPitch = true;
-      el.webkitPreservesPitch = true;
-      el.playbackRate = slow;
-      el.onended = () => resolve(true);
-      el.onerror = (err) => reject(err);
-      el.src = url;
-      const p = el.play();
-      if (p && typeof p.catch === 'function') p.catch(err => { if (tok === playToken) reject(err); });
-    });
-  }
-
-  // 1) Bọc NaturalFemaleVoiceEngine nếu là game Rùa Biển
-  if (typeof NaturalFemaleVoiceEngine !== 'undefined') {
-    const origSpeak = NaturalFemaleVoiceEngine.speak.bind(NaturalFemaleVoiceEngine);
-    const origStop = NaturalFemaleVoiceEngine.stop.bind(NaturalFemaleVoiceEngine);
-
-    NaturalFemaleVoiceEngine.stop = function () {
-      playToken++;
-      origStop();
-    };
-
-    NaturalFemaleVoiceEngine.speak = function (text) {
-      if (typeof saveData !== 'undefined' && saveData.muted) return;
-      if (!text) return;
-      const mode = (typeof saveData !== 'undefined' && saveData.voiceMode) ? saveData.voiceMode : 'local_ai';
-      const allowStatic = (mode === 'local_ai' || mode === 'auto');
-      if (allowStatic && manifestLoaded) {
-        const url = lookupStaticUrl(text);
-        if (url) {
-          origStop();
-          updateStatusUI();
-          playStaticMp3(url).catch(() => origSpeak(text));
-          return;
-        }
-      }
-      if (allowStatic && !manifestLoaded) {
-        manifestPromise.then(() => {
-          const url = lookupStaticUrl(text);
-          if (url) {
-            origStop();
-            updateStatusUI();
-            playStaticMp3(url).catch(() => origSpeak(text));
-          } else {
-            origSpeak(text);
-          }
-        });
-        return;
-      }
-      origSpeak(text);
-    };
-  } else if ('speechSynthesis' in window && typeof window.speechSynthesis.speak === 'function') {
-    // 2) Tự động bọc mọi trang HTML khác dùng Web Speech API
-    const origSynthSpeak = window.speechSynthesis.speak.bind(window.speechSynthesis);
-    window.speechSynthesis.speak = function (utterance) {
-      const txt = utterance && utterance.text ? utterance.text : '';
-      const url = manifestLoaded ? lookupStaticUrl(txt) : null;
-      if (url) {
-        playStaticMp3(url).catch(() => origSynthSpeak(utterance));
-        return;
-      }
-      origSynthSpeak(utterance);
-    };
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', () => { injectVoiceButtonsIfNeeded(); updateStatusUI(); });
-  } else {
-    injectVoiceButtonsIfNeeded();
-    updateStatusUI();
-  }
-})();
-</script>
-<!-- VIETSOUTH_STATIC_AUDIO_PATCH_END -->
 </body>
 </html>
