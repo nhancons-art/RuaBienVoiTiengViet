@@ -15,7 +15,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Quicksand:wght@700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 
-  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=vr5AzJWf4X9kiBgXwFDR6PkzDTvDp3pcDH8L_VSn4ctZsb_6Ax-GPWK2sI5tZaKNK2yrBeYCZhBFjdn65WrOjeVwRejEHGG8jrnRzKXkzGiREcLu-skf6qFEy2h7J_CaFxYCcViqny9W7NMMuD1ELGR3JlNk-vX1Jbi6rBua-RBvHEgAWKoSa8hPvvcg3hSyGLa3hmmePJaINB-DUt2C-pGYW6FsVo5BJNuzEs8uyo65Anz3x51AtSswHXi91Aw49DXVJbZJU05e9TN0WDe8KhpnzMlOeIcTdti00xwKA0-jm2gR_ydWhe1XofQNxtWx" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pCbE9ETXhPR00xTUROaU16SXpOekppTURBd05qWXpNbVl6TmpCa09UQXpNREEyTmpOaVl6TmtZVFV3TUdFMk5XRVNDeElIRU16cWxaZTlHQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
+  <script type="text/javascript" src="https://gc.kis.v2.scr.kaspersky-labs.com/FD126C42-EBFA-4E12-B309-BB3FDD723AC1/main.js?attr=ckrUh87zHIOIuBabl2dZOJiMrGrnOi9mlIaaEHzUVlrkvEza6CL1dRIDTjbDSNl3M6WEIRVLhJGOlYZQiCEpoJp0lAzP8GncVqzULhZcUMbitdRNWUljbu24gs0wmGeMPo__koYzUyyOuyEcC_XxwtcDdlRlaqbdKDO7FeS4HMS-Px0V4_KQvoIN3lWhyi2vqM2h6AkTFSdwcN2BbulGCvql0wnW9r8ZcPvwQ5uV-Y7jPbm8eO8weeht9qg2NiO9Hz6E8OoLiibivA-iRiMcA2n6Ah1pDiKKimHeqTovxX7c_Q1xExCBWHqGHUWG2WBg" charset="UTF-8"></script><link rel="stylesheet" crossorigin="anonymous" href="https://gc.kis.v2.scr.kaspersky-labs.com/E3E8934C-235A-4B0E-825A-35A08381A191/abn/main.css?attr=aHR0cHM6Ly9jb250cmlidXRpb24udXNlcmNvbnRlbnQuZ29vZ2xlLmNvbS9kb3dubG9hZD9jPUNneGlZWEprWDNOMGIzSmhaMlVTVUJJTmNtVnpjRzl1YzJWZlpHRjBZUm9fQ2pBMU1XVmhOekZtWWpjME9EUmhZalV5TURBd05qWXpNbVk1TUdFeE4yTXdNVEEwTmpZeE5qRXdZamt4TVRKbU5Ua1NDeElIRU16cWxaZTlHQmdCJmZpbGVuYW1lPWluZGV4Lmh0bWwmb3BpPTEwMzEzNTA1MA"/><style>
     /* === INLINE TAILWIND UTILITIES (100% OFFLINE — ZERO CDN BLOCKING ON iOS) === */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: #e5e7eb; }
     h1, h2, h3, p { margin: 0; }
@@ -720,6 +720,33 @@
       margin-top: 8px;
       opacity: 0.9;
     }
+    .match-review-box {
+      margin-top: 10px;
+      background: #ffffff;
+      border: 2px solid #86efac;
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.12);
+    }
+    .match-review-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #f0fdf4;
+      border: 1.5px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 6px 10px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .match-review-item:hover { background: #dcfce7; }
+    .match-review-item:active { transform: scale(0.98); }
+    .match-review-thumb {
+      width: 44px; height: 28px; border-radius: 7px; overflow: hidden;
+      border: 1.5px solid #7dd3fc; background: #f0f9ff; flex-shrink: 0;
+    }
+    .match-review-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
     @media (min-width: 640px) {
       .wire-stage-outer { padding: 14px 16px; }
       .wire-board { padding: 16px 22px 20px; }
@@ -1160,7 +1187,7 @@
               </div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button id="btn-speak-answer" onclick="speakCurrentAnswer()" class="hidden btn-3d btn-cyan rounded-2xl px-3.5 py-2 font-black text-xs sm:text-sm whitespace-nowrap">
+              <button id="btn-speak-answer" onclick="handleAnswerActionBtn()" class="hidden btn-3d btn-cyan rounded-2xl px-3.5 py-2 font-black text-xs sm:text-sm whitespace-nowrap">
                 🔊 Nghe lại câu đúng
               </button>
               <button id="btn-next-q" onclick="nextQuestion()" class="btn-3d btn-emerald rounded-2xl px-5 py-2 font-black text-sm sm:text-base whitespace-nowrap">
@@ -1303,11 +1330,11 @@
         <div class="text-xs font-black text-sky-800 uppercase">Chọn cấp độ luyện Nhìn Hình Đặt Câu:</div>
         <button onclick="selectPicMode(1)" id="pm-1" class="btn-3d btn-cyan rounded-2xl p-2.5 text-left">
           <div class="font-black text-sm">⭐ Cấp 1: Chọn Câu Đúng Tranh</div>
-          <div class="text-[11px] opacity-90 font-bold">Quan sát tranh hoạt hình 3D và chọn câu mô tả đúng nhất.</div>
+          <div class="text-[11px] opacity-90 font-bold">Quan sát bức tranh minh họa và chọn câu mô tả đúng nhất.</div>
         </button>
         <button onclick="selectPicMode(2)" id="pm-2" class="btn-3d btn-white rounded-2xl p-2.5 text-left">
           <div class="font-black text-sm">⭐⭐ Cấp 2: Lắp Khung Câu 3 Mảnh</div>
-          <div class="text-[11px] opacity-80 font-bold">Ghép 3 mảnh: [AI?] + [LÀM GÌ?] + [Ở ĐÂU / VỚI AI?]</div>
+          <div class="text-[11px] opacity-80 font-bold">Ghép 3 mảnh: [AI?] + [LÀM GÌ?] + [Ở ĐÂU / VỚI AI / NHƯ THẾ NÀO?]</div>
         </button>
         <button onclick="selectPicMode(3)" id="pm-3" class="btn-3d btn-white rounded-2xl p-2.5 text-left">
           <div class="font-black text-sm">⭐⭐⭐ Cấp 3: Bé Tự Đặt Câu (Gõ / Nói 🎤)</div>
@@ -1397,7 +1424,7 @@
         <button id="btn-slow-toggle" onclick="toggleSlowRead()" class="btn-3d btn-white rounded-xl px-3 py-1 text-xs font-black">Tắt</button>
       </div>
 
-      <button id="btn-test-voice" onclick="testTeacherVoice()" class="w-full btn-3d btn-emerald rounded-2xl py-2.5 font-black text-sm">🔊 Nghe thử giọng Miền Nam</button>
+      <button id="btn-test-voice" onclick="testTeacherVoice()" class="w-full btn-3d btn-emerald rounded-2xl py-2.5 font-black text-sm">🔊 Nghe thử giọng đọc</button>
     </div>
   </div>
 
@@ -1407,7 +1434,7 @@
       <div class="flex items-center justify-between gap-2 mb-2.5 shrink-0">
         <div>
           <h3 class="text-lg sm:text-xl font-black text-sky-900">👕 Tủ Đồ Bé Rùa Biển</h3>
-          <p class="text-xs font-bold text-emerald-700">Dùng Sao Vàng ⭐ để mở khóa &amp; mặc lên Bé Rùa 3D!</p>
+          <p class="text-xs font-bold text-emerald-700">Dùng Sao Vàng ⭐ để mở khóa &amp; mặc lên Bé Rùa nhé!</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
           <div class="bg-amber-50 border-2 border-amber-300 rounded-xl px-2.5 py-1 flex items-center gap-1 font-black text-amber-600 text-xs sm:text-sm">
@@ -1988,9 +2015,15 @@
           if (token !== this.speakToken) return resolve(false);
 
           let el = this.audioEl;
+          let resumePromise = null;
           if (useWarmDSP && this.staticAudioEl && this.staticAudioEl !== this.audioEl && saveData.warmVoice !== false) {
             const ctx = getAudioCtx();
-            if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+            if (ctx && ctx.state === 'suspended') {
+              resumePromise = Promise.race([
+                ctx.resume().catch(() => {}),
+                new Promise(r => setTimeout(r, 120))
+              ]);
+            }
             if (this.ensureWarmAudioGraph()) el = this.staticAudioEl;
           }
           if (!el) return resolve(false);
@@ -2027,13 +2060,18 @@
           el.onplaying = () => { if (token === this.speakToken) applyRate(); };
           el.onended = () => finishOk(true);
           el.onerror = (e) => finishErr(e || new Error('Audio load error'));
-          el.src = url;
-          applyRate();
-          const p = el.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => { if (token === this.speakToken) applyRate(); })
-             .catch((err) => finishErr(err));
-          }
+          const startPlay = () => {
+            if (token !== this.speakToken) return finishOk(false);
+            el.src = url;
+            applyRate();
+            const p = el.play();
+            if (p && typeof p.then === 'function') {
+              p.then(() => { if (token === this.speakToken) applyRate(); })
+               .catch((err) => finishErr(err));
+            }
+          };
+          if (resumePromise) resumePromise.then(startPlay);
+          else startPlay();
         });
       },
 
@@ -2376,7 +2414,7 @@
     function renderTurtleDefault() {
       return `
         <div class="turtle-stage">
-          <img class="turtle-img" src="img/ui/turtle_hero.png" alt="Bé Rùa Biển 3D" onerror="handleTurtleImgFallback(this)" />
+          <img class="turtle-img" src="img/ui/turtle_hero.png" alt="Bé Rùa Biển" onerror="handleTurtleImgFallback(this)" />
         </div>`;
     }
 
@@ -2394,14 +2432,14 @@
       return `
         <div class="turtle-stage ${has('rainbow') ? 'rainbow-glow' : ''}">
           ${bgAura}
-          <img class="turtle-img" src="img/ui/turtle_hero.png" alt="Bé Rùa Biển 3D" onerror="handleTurtleImgFallback(this)" />
+          <img class="turtle-img" src="img/ui/turtle_hero.png" alt="Bé Rùa Biển" onerror="handleTurtleImgFallback(this)" />
           ${overlays}
         </div>`;
     }
 
     // Trả về khung tranh 3D 800x500 cho mọi đường dẫn (img/objects/..., img/scenes/..., img/reading/...)
-    function renderArt3D(pathNoExt, altText = 'Hình minh họa 3D', mode = 'card') {
-      const safeAlt = String(altText || 'Hình minh họa 3D').replace(/"/g, '&quot;');
+    function renderArt3D(pathNoExt, altText = 'Hình minh họa', mode = 'card') {
+      const safeAlt = String(altText || 'Hình minh họa').replace(/"/g, '&quot;');
       if (mode === 'match') {
         return `<div class="art-3d-match"><img src="${pathNoExt}.jpg" data-base="${pathNoExt}" alt="${safeAlt}" loading="lazy" onerror="handleImgFallback(this)" /></div>`;
       }
@@ -2588,7 +2626,7 @@
         uid: `d4_w_${i}`, type: 'match', badge: 'Nối Tiếng Thành Từ',
         prompt: 'Nối dây tiếng ở Cột Trái với tiếng ở Cột Phải để ghép thành từ có nghĩa nha!',
         promptSpeech: 'Nào, con hãy kéo nối dây hoặc chạm từng cặp cột trái với cột phải để ghép thành từ có nghĩa nhé!',
-        answerSpeech: 'Hoan hô con! Con đã ghép đúng tất cả các từ rồi!',
+        answerSpeech: mapped.map(p => `${p.left} ${p.right}`).join('. ') + '.',
         pairs: mapped
       };
     });
@@ -2604,10 +2642,10 @@
       const mapped = pairs.map(([art, word]) => ({ leftArt: art, leftKey: art, right: word }));
       validateMatchingSet(mapped);
       return {
-        uid: `d4_p_${i}`, type: 'match', badge: 'Nối Hình 3D Với Từ',
-        prompt: 'Nối dây bức tranh 3D ở Cột Trái với từ ngữ đúng ở Cột Phải nha!',
-        promptSpeech: 'Nào, con hãy kéo nối dây hoặc chạm bức tranh ba đê ở cột trái với từ ngữ đúng ở cột phải nhé!',
-        answerSpeech: 'Tuyệt vời! Con đã nối đúng tất cả các hình rồi!',
+        uid: `d4_p_${i}`, type: 'match', badge: 'Nối Hình Với Từ',
+        prompt: 'Nối dây bức tranh ở Cột Trái với từ ngữ đúng ở Cột Phải nha!',
+        promptSpeech: 'Nào, con hãy kéo nối dây hoặc chạm bức tranh ở cột trái với từ ngữ đúng ở cột phải nhé!',
+        answerSpeech: mapped.map(p => p.right).join('. ') + '.',
         pairs: mapped
       };
     });
@@ -2823,7 +2861,7 @@
         uid: `d11_${i}`, type: 'match', badge: `Nối Câu: ${title}`,
         prompt: `Nối dây vế câu Cột Trái với vế câu phù hợp ở Cột Phải (${title}) nha!`,
         promptSpeech: 'Nào, con hãy kéo nối dây hoặc chạm vế câu cột trái với vế câu cột phải cho đúng ý nhé!',
-        answerSpeech: 'Giỏi lắm! Con đã nối đúng tất cả các câu rồi!',
+        answerSpeech: mapped.map(p => `${p.left} ${p.right}`).join(' '),
         pairs: mapped
       };
     });
@@ -2861,16 +2899,16 @@
       { id:'d1', hk:1, grad:'from-sky-400 to-blue-600', title:'Âm & Vần Cơ Bản', sub:'Nhận diện âm, vần lớp 1', items:D1_ITEMS },
       { id:'d2', hk:1, grad:'from-emerald-400 to-teal-600', title:'Dấu Thanh Kỳ Diệu', sub:'Luyện đủ 6 dấu thanh chuẩn', items:D2_ITEMS },
       { id:'d3', hk:1, grad:'from-amber-400 to-orange-500', title:'Luật Chính Tả Vàng', sub:'Phân biệt c/k, g/gh, ng/ngh', items:D3_ITEMS },
-      { id:'d4', hk:1, grad:'from-pink-400 to-rose-500', title:'Nối Tiếng & Ghép Hình', sub:'Ghép từ & nối tranh 3D 1-đối-1', items:D4_ITEMS },
+      { id:'d4', hk:1, grad:'from-pink-400 to-rose-500', title:'Nối Tiếng & Ghép Hình', sub:'Ghép tiếng thành từ & nối hình với từ', items:D4_ITEMS },
       { id:'d5', hk:1, grad:'from-indigo-400 to-blue-600', title:'Chinh Phục Vần Khó', sub:'Vần oai, ươi, uôi, ươm, ăng...', items:D5_ITEMS },
       { id:'d6', hk:1, grad:'from-violet-400 to-purple-600', title:'Phụ Âm Đầu Dễ Nhầm', sub:'ch/tr, s/x, l/n, r/d/gi', items:D6_ITEMS },
 
       { id:'d7', hk:2, isSentence:true, grad:'from-teal-400 to-emerald-600', title:'Điền Từ Hoàn Chỉnh Câu', sub:'Hoàn thiện câu có nghĩa', items:D7_ITEMS },
       { id:'d8', hk:2, isSentence:true, grad:'from-orange-400 to-pink-500', title:'Sắp Xếp Từ Thành Câu', sub:'Kéo thả sắp xếp 36 câu chuẩn', items:D8_ITEMS },
-      { id:'d9', hk:2, isSentence:true, isPictureIsland:true, grad:'from-rose-400 to-amber-500', title:'Xưởng Tranh Đặt Câu', sub:'20 tranh 3D Cocomelon × 3 cấp độ', items:D9_SCENES },
+      { id:'d9', hk:2, isSentence:true, isPictureIsland:true, grad:'from-rose-400 to-amber-500', title:'Xưởng Tranh Đặt Câu', sub:'20 tranh minh họa × 3 cấp độ', items:D9_SCENES },
       { id:'d10', hk:2, grad:'from-cyan-400 to-blue-600', title:'Nghe – Viết Chính Tả', sub:'Nghe cô đọc & ghép tiếng', items:D10_ITEMS },
       { id:'d11', hk:2, grad:'from-fuchsia-400 to-purple-600', title:'Nối Vế Câu Thông Minh', sub:'Ghép 2 vế thành câu hay', items:D11_ITEMS },
-      { id:'d12', hk:2, grad:'from-blue-500 to-indigo-700', title:'Đọc Hiểu Truyện & Thơ', sub:'12 bài kèm tranh 3D chuẩn lớp 1', items:D12_ITEMS }
+      { id:'d12', hk:2, grad:'from-blue-500 to-indigo-700', title:'Đọc Hiểu Truyện & Thơ', sub:'12 bài kèm tranh minh họa chuẩn lớp 1', items:D12_ITEMS }
     ];
 
     /* =========================================================================
@@ -2936,7 +2974,7 @@
       const msgs = [
         'Xin chào con yêu! Cùng Rùa Biển luyện Tiếng Việt thật vui nhé!',
         'Con giỏi lắm! Mỗi ngày chơi một chút là viết câu thật hay đó!',
-        'Con bấm vào nút Giọng Cô nếu muốn nghe thử giọng cô giáo nhé!'
+        'Con bấm vào nút Giọng Đọc ở góc trên nếu muốn chỉnh giọng đọc nhé!'
       ];
       const m = msgs[Math.floor(Math.random() * msgs.length)];
       document.getElementById('turtle-speech').textContent = m;
@@ -3146,10 +3184,44 @@
       speakVi(q.promptSpeech || q.prompt || '');
     }
 
+    function getAnswerButtonLabel(q) {
+      if (!q) return '🔊 Nghe lại đáp án';
+      if (q.type === 'match') return '📋 Kiểm tra đáp án';
+      if (q.type === 'pic3') return '🔊 Nghe câu mẫu';
+      if (q.type === 'dictation') return '🔊 Nghe lại từ đúng';
+      if (q.uid && (/^(d1|d3|d5|d6)_/.test(q.uid))) return '🔊 Nghe lại từ đúng';
+      if (q.passage || (q.uid && q.uid.startsWith('d12_'))) return '🔊 Nghe lại đáp án';
+      return '🔊 Nghe lại câu đúng';
+    }
+
     function speakCurrentAnswer() {
       if (!activeSession) return;
       const q = activeSession.questions[activeSession.qIndex];
       if (q && q.answerSpeech) speakVi(q.answerSpeech);
+    }
+
+    function handleAnswerActionBtn() {
+      if (!activeSession) return;
+      const q = activeSession.questions[activeSession.qIndex];
+      if (!q) return;
+      if (q.type === 'match') {
+        SFX.pop();
+        const panel = document.getElementById('match-review-panel');
+        const btn = document.getElementById('btn-speak-answer');
+        if (panel) {
+          const willShow = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden', !willShow);
+          if (btn) btn.textContent = willShow ? '📋 Ẩn bảng đáp án' : '📋 Kiểm tra đáp án';
+          if (willShow) {
+            panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            speakCurrentAnswer();
+          }
+        } else {
+          speakCurrentAnswer();
+        }
+      } else {
+        speakCurrentAnswer();
+      }
     }
 
     function speakCurrentPassage() {
@@ -3409,7 +3481,12 @@
             const customTitle = hadMistake
               ? '👏 Giỏi lắm! Con đã nối dây đúng hết tất cả các cặp rồi!'
               : '🎉 Xuất sắc! Con nối dây chuẩn 100% ngay từ lần đầu!';
-            handleAnswer(true, q.answerSpeech || 'Con hoàn thành nối dây thật tuyệt vời!', customTitle);
+            const summaryText = hasPic
+              ? `Đáp án đã nối: ${q.pairs.map(p => p.right).join(' • ')}.`
+              : (isLongClause
+                ? `Con đã ghép đúng cả ${q.pairs.length} câu hoàn chỉnh! Bấm "Kiểm tra đáp án" để xem và nghe từng câu nha!`
+                : `Các từ đã ghép: ${q.pairs.map(p => `${p.left} ${p.right}`).join(' • ')}.`);
+            handleAnswer(true, summaryText, customTitle);
           }
         } else {
           hadMistake = true;
@@ -3563,6 +3640,46 @@
       tip.className = 'wire-tip-bar';
       tip.textContent = '💡 Bé có thể nhấn giữ kéo nối dây trực tiếp, hoặc chạm lần lượt 2 ô để nối dây nha!';
       outer.appendChild(tip);
+
+      const reviewPanel = document.createElement('div');
+      reviewPanel.id = 'match-review-panel';
+      reviewPanel.className = 'hidden match-review-box animate-pop';
+      const reviewHeader = document.createElement('div');
+      reviewHeader.className = 'flex items-center justify-between gap-2 mb-2';
+      reviewHeader.innerHTML = `<span class="text-xs sm:text-sm font-black text-emerald-800">📋 Bảng Đáp Án Đúng (chạm từng dòng để nghe)</span>`;
+      const readAllBtn = document.createElement('button');
+      readAllBtn.type = 'button';
+      readAllBtn.className = 'btn-3d btn-cyan rounded-xl px-3 py-1 text-xs font-black shrink-0';
+      readAllBtn.style.minHeight = '32px';
+      readAllBtn.textContent = '🔊 Đọc tất cả';
+      readAllBtn.onclick = () => speakCurrentAnswer();
+      reviewHeader.appendChild(readAllBtn);
+
+      const reviewList = document.createElement('div');
+      reviewList.className = isLongClause ? 'flex flex-col gap-1.5' : 'grid grid-cols-1 sm:grid-cols-2 gap-1.5';
+      q.pairs.forEach((p, i) => {
+        const fullText = p.leftArt ? p.right : `${p.left} ${p.right}`;
+        const rowBtn = document.createElement('button');
+        rowBtn.type = 'button';
+        rowBtn.className = 'match-review-item text-left';
+        const leftPart = p.leftArt
+          ? `<div class="match-review-thumb"><img src="img/objects/${p.leftArt}.jpg" data-base="img/objects/${p.leftArt}" alt="${p.right}" onerror="handleImgFallback(this)" /></div>`
+          : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs shrink-0">${i + 1}</span>`;
+        rowBtn.innerHTML = `
+          <div class="flex items-center gap-2 min-w-0">
+            ${leftPart}
+            <span class="font-black text-sky-900 text-xs sm:text-sm leading-snug">${fullText}</span>
+          </div>
+          <span class="text-sm shrink-0">🔊</span>
+        `;
+        rowBtn.onclick = () => {
+          SFX.pop();
+          speakVi(fullText);
+        };
+        reviewList.appendChild(rowBtn);
+      });
+      reviewPanel.append(reviewHeader, reviewList);
+      outer.appendChild(reviewPanel);
 
       body.appendChild(outer);
 
@@ -3737,7 +3854,7 @@
 
     function renderPic1(q, body) {
       const s = q.scene;
-      body.innerHTML = getSceneArt(s.id, s.correct) + `<div class="text-center font-black text-sky-900 text-sm sm:text-base">Quan sát tranh 3D và chọn câu mô tả đúng nhất:</div>`;
+      body.innerHTML = getSceneArt(s.id, s.correct) + `<div class="text-center font-black text-sky-900 text-sm sm:text-base">Quan sát bức tranh và chọn câu mô tả đúng nhất:</div>`;
       const list = document.createElement('div');
       list.className = 'flex flex-col gap-2';
       shuffle([s.correct, ...s.wrong]).forEach(opt => {
@@ -3767,7 +3884,7 @@
       const preview = document.createElement('div');
       preview.className = 'bg-sky-50 border-2 border-sky-200 rounded-2xl p-2.5 text-center font-black text-sky-900 text-sm sm:text-base';
       const updatePreview = () => {
-        preview.textContent = `${p1 || '[Ai?]'}  ${p2 || '[Làm gì?]'}  ${p3 || '[Ở đâu / Với ai?]'}`;
+        preview.textContent = `${p1 || '[Ai?]'}  ${p2 || '[Làm gì?]'}  ${p3 || '[Ở đâu / Với ai / Như thế nào?]'}`;
       };
       updatePreview();
       body.appendChild(preview);
@@ -3877,7 +3994,13 @@
         document.getElementById('fb-icon').textContent = '🌟';
         document.getElementById('fb-title').textContent = customTitle || ['Tuyệt vời quá!', 'Con giỏi lắm!', 'Chính xác rồi!', 'Xuất sắc luôn!'][Math.floor(Math.random() * 4)];
         document.getElementById('fb-desc').textContent = explain || 'Con trả lời rất đúng!';
-        if (q.answerSpeech) { if (NaturalFemaleVoiceEngine.answerTimer) clearTimeout(NaturalFemaleVoiceEngine.answerTimer); NaturalFemaleVoiceEngine.answerTimer = setTimeout(() => { NaturalFemaleVoiceEngine.answerTimer = null; speakVi(q.answerSpeech); }, 250); }
+        if (q.answerSpeech && q.type !== 'match') {
+          if (NaturalFemaleVoiceEngine.answerTimer) clearTimeout(NaturalFemaleVoiceEngine.answerTimer);
+          NaturalFemaleVoiceEngine.answerTimer = setTimeout(() => {
+            NaturalFemaleVoiceEngine.answerTimer = null;
+            speakVi(q.answerSpeech);
+          }, 420);
+        }
       } else {
         s.streak = 0;
         SFX.wrong();
@@ -3887,7 +4010,11 @@
         document.getElementById('fb-desc').textContent = explain || 'Con ghi nhớ để lần sau làm thật tốt nhé!';
       }
 
-      if (q.answerSpeech) document.getElementById('btn-speak-answer').classList.remove('hidden');
+      const ansBtn = document.getElementById('btn-speak-answer');
+      if (ansBtn && (q.answerSpeech || q.type === 'match')) {
+        ansBtn.textContent = getAnswerButtonLabel(q);
+        ansBtn.classList.remove('hidden');
+      }
       document.getElementById('btn-next-q').textContent = s.qIndex === s.questions.length - 1 ? 'Xem kết quả 🏆' : 'Tiếp theo ➜';
       fb.classList.remove('hidden');
     }
