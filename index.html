@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><!-- RuaBien V14 - Clean iPhone Turbo -->
+<html lang="vi"><!-- RuaBien V15 - Chuan Phat Am + iPhone Turbo -->
 <head>
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
@@ -1800,8 +1800,20 @@
           .trim();
       },
 
+      shouldBypassShortStaticMP3(rawText) {
+        // Gói MP3 F5-TTS v1 trên GitHub hay bóp méo âm cuối với cụm từ quá ngắn <= 3 tiếng (VD: "chim sẻ" -> "chim sờ").
+        // Tự động chuyển các từ ngắn <= 3 tiếng sang Giọng Nữ Neural HD phát âm chuẩn chính tả 100%,
+        // đồng thời vẫn giữ nguyên giọng Miền Nam Cô Mai cho toàn bộ câu văn dài & bài đọc!
+        if (this.staticManifest && Number(this.staticManifest._v || 1) >= 2) return false;
+        const cleaned = this.looseKey(rawText);
+        if (!cleaned) return false;
+        const words = cleaned.split(' ').filter(Boolean);
+        return words.length <= 3;
+      },
+
       getStaticVoiceEntry(rawText) {
         if (!this.staticManifest) return null;
+        if (this.shouldBypassShortStaticMP3(rawText)) return null;
         const preferred = saveData.localVoiceId || 'nu_mien_nam';
         const voiceOrder = [preferred, ...Object.keys(this.staticManifest).filter(v => v !== preferred)];
         const exactKey = this.normStaticKey(rawText);
@@ -2003,7 +2015,12 @@
           .replace(/c\s*\/\s*k/gi, 'cờ hay ca')
           .replace(/g\s*\/\s*gh/gi, 'gờ đơn hay gờ ghép')
           .replace(/ng\s*\/\s*ngh/gi, 'ngờ đơn hay ngờ ghép')
+          .replace(/ch\s*\/\s*tr/gi, 'chờ hay trờ')
+          .replace(/s\s*\/\s*x/gi, 'sờ hay xờ')
+          .replace(/l\s*\/\s*n/gi, 'lờ hay nờ')
+          .replace(/r\s*\/\s*d\s*\/\s*gi/gi, 'rờ, dờ hay gi')
           .replace(/[^0-9a-zA-Z\u00C0-\u024F\u1E00-\u1EFF\s,.\-?!:]/g, ' ')
+          .replace(/\s+([.,!?;:])/g, '$1')
           .replace(/\s+/g, ' ')
           .trim()
           .toLocaleLowerCase('vi-VN');
@@ -2610,13 +2627,26 @@
       ['thước kẻ','ươc','thuoc_ke',['bút chì','quyển sách','ghế gỗ']],
       ['xe đạp','ap','xe_dap',['cái ô','đồng hồ','ngôi nhà']],
       ['cặp sách','ăp','cap_sach',['bàn học','bát cơm','đèn bàn']]
-    ].map(([w, r, art, d], i) => ({
-      uid: `d1_${i}`, type: 'mcq', badge: `Âm / Vần "${r}"`, art,
-      prompt: `Nào, con hãy nhìn tranh và chọn từ có chứa âm/vần "${r}" nhé!`,
-      promptSpeech: `Nào, con hãy quan sát hình và chọn từ có chứa âm hoặc vần ${r} nhé!`,
-      answerSpeech: w, options: [w, ...d], answerText: w,
-      explain: `Từ "${w}" có chứa âm/vần "${r}".`
-    }));
+    ].map(([w, r, art, d], i) => {
+      const rimeReadMap = {
+        th: 'âm thờ',
+        it: 'vần ít',
+        ut: 'vần út',
+        'ươc': 'vần ước',
+        ap: 'vần áp',
+        'ăp': 'vần ắp'
+      };
+      const isConsonant = r === 'th';
+      const spokenRime = rimeReadMap[r] || `vần ${r}`;
+      const labelKind = isConsonant ? 'âm' : 'vần';
+      return {
+        uid: `d1_${i}`, type: 'mcq', badge: `${isConsonant ? 'Âm' : 'Vần'} "${r}"`, art,
+        prompt: `Nào, con hãy nhìn tranh và chọn từ có chứa ${labelKind} "${r}" nhé!`,
+        promptSpeech: `Nào, con hãy quan sát hình và chọn từ có chứa ${spokenRime} nhé!`,
+        answerSpeech: w, options: [w, ...d], answerText: w,
+        explain: `Từ "${w}" có chứa ${labelKind} "${r}".`
+      };
+    });
 
     // ĐẢO 2: 20 Dấu Thanh Kỳ Diệu (100% ảnh 3D)
     const D2_ITEMS = [
@@ -2821,7 +2851,7 @@
     ].map(([s, ans, art, opts], i) => ({
       uid: `d7_${i}`, type: 'fill', badge: 'Điền Từ Hoàn Chỉnh Câu', art,
       sentence: s, answerText: ans, options: opts,
-      promptSpeech: `${s.replace('___', ' chấm chấm chấm ')} Con hãy chọn từ đúng điền vào chỗ trống nhé!`,
+      promptSpeech: `${s.replace('___', 'chấm chấm chấm').replace(/\s+([.,!?])/g, '$1')} Con hãy chọn từ đúng điền vào chỗ trống nhé!`,
       answerSpeech: s.replace('___', ans),
       explain: `Câu hoàn chỉnh: "${s.replace('___', ans)}"`
     }));
@@ -2911,7 +2941,7 @@
         uid: `d10_${i}`, type: 'dictation', badge: 'Nghe – Viết Chính Tả', art,
         target, tiles: [...parts, ...distract], answer: parts,
         prompt: 'Bấm "🔊 Nghe cô đọc chính tả" rồi ghép đúng từ (kéo thả đổi chỗ nếu cần) nhé!',
-        promptSpeech: target, answerSpeech: target,
+        promptSpeech: `Con hãy nghe và viết từ: ${target}.`, answerSpeech: target,
         explain: `Viết đúng là: "${target}"`
       };
     });
