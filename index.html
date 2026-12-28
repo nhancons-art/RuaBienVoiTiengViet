@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi"><!-- RuaBien V15 - Chuan Phat Am + iPhone Turbo -->
+<html lang="vi"><!-- RuaBien V16 Pro Max - 37 De Thi HK1 + Chuan Phat Am + iPhone Turbo -->
 <head>
   <meta charset="UTF-8" />
   <meta name="referrer" content="no-referrer" />
@@ -1057,6 +1057,68 @@
       #certificate-box .cert-stamp { width: 84px !important; height: 84px !important; }
       #certificate-box .cert-sig-name { font-size: 20px !important; }
     }
+
+    /* === V16 PRO MAX: KHO 37 ĐỀ THI HK1 (MULTI-FILL, MULTI-SELECT, WIDE ART) === */
+    .exam-filter-bar {
+      grid-column: 1 / -1;
+      display: flex; flex-wrap: wrap; gap: 6px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 2px solid #bae6fd; border-radius: 18px;
+      padding: 8px; box-shadow: 0 4px 10px rgba(12, 74, 110, 0.1);
+    }
+    .exam-filter-btn {
+      flex: 1 1 auto; min-height: 36px; padding: 6px 10px;
+      border-radius: 12px; font-size: 12px; font-weight: 900;
+      cursor: pointer; border: 2px solid #bae6fd;
+      background: #f0f9ff; color: #0c4a6e;
+      transition: transform 0.12s ease, background 0.12s ease;
+    }
+    .exam-filter-btn.active {
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 100%);
+      border-color: #0284c7; color: #ffffff;
+      box-shadow: 0 3px 0 #075985;
+    }
+    .art-wide-frame {
+      width: 100%; max-width: 620px; margin: 0 auto;
+      border-radius: 16px; border: 3px solid #fde68a;
+      background: #ffffff; overflow: hidden;
+      box-shadow: 0 6px 14px rgba(12, 74, 110, 0.14);
+    }
+    .art-wide-frame img { width: 100%; height: auto; display: block; object-fit: contain; }
+    .mf-list { display: flex; flex-direction: column; gap: 8px; }
+    .mf-row {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 8px; background: #f8fafc; border: 2px solid #e2e8f0;
+      border-radius: 14px; padding: 8px 10px;
+    }
+    .mf-row.ok { background: #ecfdf5; border-color: #34d399; }
+    .mf-row.bad { background: #fff1f2; border-color: #fb7185; }
+    .mf-thumb {
+      width: 68px; height: 50px; border-radius: 10px; overflow: hidden;
+      border: 2px solid #bae6fd; background: #ffffff; flex-shrink: 0;
+    }
+    .mf-thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .mf-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .mf-opt-btn {
+      min-height: 36px; padding: 5px 12px; border-radius: 11px;
+      border: 2px solid #bae6fd; border-bottom: 3px solid #7dd3fc;
+      background: #ffffff; color: #0c4a6e; font-weight: 900; font-size: 13px; cursor: pointer;
+    }
+    .mf-opt-btn.picked {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border-color: #f59e0b; border-bottom-color: #b45309; color: #451a03;
+    }
+    .ms-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .ms-chip {
+      min-height: 42px; padding: 8px 14px; border-radius: 14px;
+      border: 2px solid #bae6fd; border-bottom: 4px solid #7dd3fc;
+      background: #ffffff; color: #0c4a6e; font-weight: 900; font-size: 15px; cursor: pointer;
+    }
+    .ms-chip.picked {
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      border-color: #f59e0b; border-bottom-color: #b45309; color: #451a03;
+    }
+
   </style>
 </head>
 <body>
@@ -2533,10 +2595,14 @@
     // Trả về khung tranh 3D 800x500 cho mọi đường dẫn (img/objects/..., img/scenes/..., img/reading/...)
     function renderArt3D(pathNoExt, altText = 'Hình minh họa', mode = 'card') {
       const safeAlt = String(altText || 'Hình minh họa').replace(/"/g, '&quot;');
+      const cleanPath = String(pathNoExt || '').replace(/\.(jpg|png|webp)$/i, '');
       if (mode === 'match') {
-        return `<div class="art-3d-match"><img src="${pathNoExt}.jpg" data-base="${pathNoExt}" alt="${safeAlt}" loading="lazy" onerror="handleImgFallback(this)" /></div>`;
+        return `<div class="art-3d-match"><img src="${cleanPath}.jpg" data-base="${cleanPath}" alt="${safeAlt}" loading="lazy" onerror="handleImgFallback(this)" /></div>`;
       }
-      return `<div class="art-3d-frame"><img src="${pathNoExt}.jpg" data-base="${pathNoExt}" alt="${safeAlt}" loading="lazy" onerror="handleImgFallback(this)" /></div>`;
+      if (mode === 'wide' || cleanPath.includes('p17_w')) {
+        return `<div class="art-wide-frame"><img src="${cleanPath}.jpg" data-base="${cleanPath}" alt="${safeAlt}" loading="lazy" onerror="handleImgFallback(this)" /></div>`;
+      }
+      return `<div class="art-3d-frame"><img src="${cleanPath}.jpg" data-base="${cleanPath}" alt="${safeAlt}" loading="lazy" onerror="handleImgFallback(this)" /></div>`;
     }
 
     function getObjectArt(key, altText = '', mode = 'card') {
@@ -3123,30 +3189,68 @@
       grid.innerHTML = '';
 
       if (currentTab === 'exam') {
-        [1, 2].forEach(hk => {
-          const best = saveData.bestExams[hk];
+        const bank = window.HK1_EXAM_BANK || { groups: [], exams: [] };
+        if (!window.examSubTab) window.examSubTab = 'p5';
+        const bar = document.createElement('div');
+        bar.className = 'exam-filter-bar';
+        const subTabs = [
+          { id: 'p5',    label: '📘 5 Phiếu Ôn HK1' },
+          { id: 'p8',    label: '📕 6 Đề Kiểm Tra HK1' },
+          { id: 'p9',    label: '📙 9 Đề Ôn Tập HK1' },
+          { id: 'p17',   label: '📗 17 Phiếu Cuối Tuần' },
+          { id: 'quick', label: '🏆 Thi Nhanh & Bằng Khen' }
+        ];
+        subTabs.forEach(st => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = `exam-filter-btn ${window.examSubTab === st.id ? 'active' : ''}`;
+          b.textContent = st.label;
+          b.onclick = () => { SFX.pop(); window.examSubTab = st.id; renderMap(); };
+          bar.appendChild(b);
+        });
+        grid.appendChild(bar);
+
+        if (window.examSubTab === 'quick') {
+          [1, 2].forEach(hk => {
+            const best = saveData.bestExams[hk];
+            grid.appendChild(makeCompactCard({
+              iconId: hk === 1 ? 'ex1' : 'ex2',
+              grad: hk === 1 ? 'from-rose-400 to-orange-500' : 'from-purple-500 to-indigo-600',
+              title: `Thi Thử Đề Chuẩn HK${hk}`,
+              sub: '10 câu tổng hợp • Nhận Bằng Khen',
+              stars: best !== null && best !== undefined ? (best >= 9 ? 3 : best >= 6 ? 2 : 1) : 0,
+              badgeText: best !== null && best !== undefined ? `${best}/10 điểm` : 'Thử ngay',
+              onClick: () => startExam(hk)
+            }));
+          });
+          const bestVals = Object.values(saveData.bestExams || {}).filter(v => typeof v === 'number');
+          const hasBest = bestVals.length > 0;
           grid.appendChild(makeCompactCard({
-            iconId: hk === 1 ? 'ex1' : 'ex2',
-            grad: hk === 1 ? 'from-rose-400 to-orange-500' : 'from-purple-500 to-indigo-600',
-            title: `Thi Thử Đề Chuẩn HK${hk}`,
-            sub: '10 câu tổng hợp • Nhận Bằng Khen',
-            stars: best !== null ? (best >= 9 ? 3 : best >= 6 ? 2 : 1) : 0,
-            badgeText: best !== null ? `${best}/10 điểm` : 'Thử ngay',
-            onClick: () => startExam(hk)
+            iconId: 'cert',
+            grad: 'from-amber-400 to-yellow-500',
+            title: 'Xem & In Bằng Khen (A4)',
+            sub: hasBest ? 'In bằng khen thành tích cao nhất của bé' : 'Xem mẫu Bằng Khen chuẩn in A4 ngang',
+            stars: hasBest ? 3 : 0,
+            badgeText: hasBest ? 'Sẵn sàng in 🖨️' : 'Xem mẫu',
+            onClick: () => openCertificatePreview()
+          }));
+          return;
+        }
+
+        const listExams = bank.exams.filter(ex => ex.group === window.examSubTab);
+        listExams.forEach(ex => {
+          const best = saveData.bestExams[ex.id];
+          const hasScore = typeof best === 'number';
+          grid.appendChild(makeCompactCard({
+            iconId: ex.group === 'p17' ? 'd12' : (ex.group === 'p9' ? 'ex2' : 'ex1'),
+            grad: ex.grad || 'from-sky-400 to-blue-600',
+            title: ex.title,
+            sub: ex.sub,
+            stars: hasScore ? (best >= 9 ? 3 : best >= 6 ? 2 : 1) : 0,
+            badgeText: hasScore ? `${best}/10 điểm` : `${ex.questions.length} câu`,
+            onClick: () => startPdfExam(ex.id)
           }));
         });
-        const best1 = saveData.bestExams[1];
-        const best2 = saveData.bestExams[2];
-        const hasBest = best1 !== null || best2 !== null;
-        grid.appendChild(makeCompactCard({
-          iconId: 'cert',
-          grad: 'from-amber-400 to-yellow-500',
-          title: 'Xem & In Bằng Khen (A4)',
-          sub: hasBest ? 'In bằng khen thành tích cao nhất của bé' : 'Xem mẫu Bằng Khen chuẩn in A4 ngang',
-          stars: hasBest ? 3 : 0,
-          badgeText: hasBest ? 'Sẵn sàng in 🖨️' : 'Xem mẫu',
-          onClick: () => openCertificatePreview()
-        }));
         return;
       }
 
@@ -3283,9 +3387,24 @@
       renderMap();
     }
 
+    function startPdfExam(examId) {
+      SFX.pop();
+      const bank = window.HK1_EXAM_BANK;
+      if (!bank || !bank.exams) return;
+      const ex = bank.exams.find(x => x.id === examId);
+      if (!ex) return;
+      activeSession = {
+        mode: 'pdf_exam', examId: ex.id, title: ex.title,
+        questions: ex.questions, qIndex: 0, score: 0, streak: 0, locked: false, skillLog: []
+      };
+      showScreen('play');
+      renderQuestion();
+    }
+
     function replayCurrent() {
       if (!activeSession) return goHome();
       if (activeSession.mode === 'exam') startExam(activeSession.examHk);
+      else if (activeSession.mode === 'pdf_exam') startPdfExam(activeSession.examId);
       else { pendingIslandId = activeSession.id; confirmLaunchIsland(); }
     }
 
@@ -3388,6 +3507,9 @@
       else if (q.type === 'pic1') renderPic1(q, body);
       else if (q.type === 'pic2') renderPic2(q, body);
       else if (q.type === 'pic3') renderPic3(q, body);
+      else if (q.type === 'multi_fill') renderMultiFill(q, body);
+      else if (q.type === 'multi_select') renderMultiSelect(q, body);
+      else if (q.type === 'open_write') renderOpenWrite(q, body);
     }
 
     function renderMCQ(q, body) {
@@ -3442,6 +3564,11 @@
       cleanupMatchListeners();
 
       // Khung đề bài xanh bạc hà kiểu Khỉ Con Học Toán
+      if (q.art) {
+        const aw = document.createElement('div');
+        aw.innerHTML = getObjectArt(q.art, q.badge || 'Hình minh họa');
+        body.appendChild(aw);
+      }
       const promptEl = document.createElement('div');
       promptEl.className = 'wire-prompt-banner text-sm sm:text-base';
       promptEl.textContent = q.prompt;
@@ -3776,8 +3903,9 @@
         const rowBtn = document.createElement('button');
         rowBtn.type = 'button';
         rowBtn.className = 'match-review-item text-left';
+        const artBase = p.leftArt ? (p.leftArt.includes('/') ? p.leftArt : `img/objects/${p.leftArt}`) : '';
         const leftPart = p.leftArt
-          ? `<div class="match-review-thumb"><img src="img/objects/${p.leftArt}.jpg" data-base="img/objects/${p.leftArt}" alt="${p.right}" onerror="handleImgFallback(this)" /></div>`
+          ? `<div class="match-review-thumb"><img src="${artBase}.jpg" data-base="${artBase}" alt="${p.right}" onerror="handleImgFallback(this)" /></div>`
           : `<span class="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-black text-xs shrink-0">${i + 1}</span>`;
         rowBtn.innerHTML = `
           <div class="flex items-center gap-2 min-w-0">
@@ -4089,6 +4217,181 @@
       body.appendChild(checkBtn);
     }
 
+    function renderMultiFill(q, body) {
+      if (q.art) {
+        const aw = document.createElement('div');
+        aw.innerHTML = getObjectArt(q.art, q.badge || 'Hình minh họa');
+        body.appendChild(aw);
+      }
+      const promptEl = document.createElement('div');
+      promptEl.className = 'text-center font-black text-sky-900 text-sm sm:text-base';
+      promptEl.textContent = q.prompt;
+      body.appendChild(promptEl);
+
+      const picks = new Array(q.rows.length).fill(null);
+      const list = document.createElement('div');
+      list.className = 'mf-list';
+
+      const rowEls = q.rows.map((r, idx) => {
+        const row = document.createElement('div');
+        row.className = 'mf-row';
+
+        const left = document.createElement('div');
+        left.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+        if (r.art) {
+          left.innerHTML = `<div class="mf-thumb"><img src="${r.art}.jpg" data-base="${r.art}" alt="${r.full || ''}" loading="lazy" onerror="handleImgFallback(this)" /></div>`;
+        }
+        const txt = document.createElement('div');
+        txt.className = 'font-black text-sky-900 text-sm sm:text-base leading-snug';
+        txt.textContent = r.text;
+        left.appendChild(txt);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'mf-opts';
+        r.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'mf-opt-btn';
+          b.textContent = opt;
+          b.onclick = () => {
+            if (activeSession.locked) return;
+            SFX.pop();
+            picks[idx] = opt;
+            Array.from(optsWrap.children).forEach(x => x.classList.remove('picked'));
+            b.classList.add('picked');
+          };
+          optsWrap.appendChild(b);
+        });
+
+        row.append(left, optsWrap);
+        list.appendChild(row);
+        return row;
+      });
+      body.appendChild(list);
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'btn-3d btn-emerald rounded-2xl py-2.5 font-black text-sm mt-1';
+      checkBtn.textContent = '✓ Kiểm tra bài làm';
+      checkBtn.onclick = () => {
+        if (activeSession.locked) return;
+        if (picks.some(p => p === null)) {
+          SFX.wrong();
+          list.classList.add('animate-shake');
+          setTimeout(() => list.classList.remove('animate-shake'), 300);
+          return;
+        }
+        activeSession.locked = true;
+        let okCount = 0;
+        q.rows.forEach((r, idx) => {
+          const isOk = picks[idx] === r.ans;
+          if (isOk) okCount++;
+          rowEls[idx].classList.add(isOk ? 'ok' : 'bad');
+        });
+        handleAnswer(okCount === q.rows.length, q.explain);
+      };
+      body.appendChild(checkBtn);
+    }
+
+    function renderMultiSelect(q, body) {
+      if (q.art) {
+        const aw = document.createElement('div');
+        aw.innerHTML = getObjectArt(q.art, q.badge || 'Hình minh họa');
+        body.appendChild(aw);
+      }
+      const promptEl = document.createElement('div');
+      promptEl.className = 'text-center font-black text-sky-900 text-sm sm:text-base';
+      promptEl.textContent = q.prompt;
+      body.appendChild(promptEl);
+
+      const chosen = new Set();
+      const grid = document.createElement('div');
+      grid.className = 'ms-grid';
+      q.items.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'ms-chip';
+        b.textContent = item;
+        b.onclick = () => {
+          if (activeSession.locked) return;
+          SFX.pop();
+          if (chosen.has(item)) { chosen.delete(item); b.classList.remove('picked'); }
+          else { chosen.add(item); b.classList.add('picked'); }
+        };
+        grid.appendChild(b);
+      });
+      body.appendChild(grid);
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'btn-3d btn-emerald rounded-2xl py-2.5 font-black text-sm mt-1';
+      checkBtn.textContent = '✓ Kiểm tra các từ đã chọn';
+      checkBtn.onclick = () => {
+        if (activeSession.locked) return;
+        activeSession.locked = true;
+        const target = new Set(q.correctItems);
+        const isRight = chosen.size === target.size && [...target].every(x => chosen.has(x));
+        Array.from(grid.children).forEach(b => {
+          const t = b.textContent;
+          if (target.has(t)) b.classList.add('ans-correct');
+          else if (chosen.has(t)) b.classList.add('ans-wrong');
+        });
+        handleAnswer(isRight, q.explain);
+      };
+      body.appendChild(checkBtn);
+    }
+
+    function renderOpenWrite(q, body) {
+      if (q.art) {
+        const aw = document.createElement('div');
+        aw.innerHTML = getObjectArt(q.art, q.badge || 'Hình minh họa');
+        body.appendChild(aw);
+      }
+      const promptEl = document.createElement('div');
+      promptEl.className = 'text-center font-black text-sky-900 text-sm sm:text-base';
+      promptEl.textContent = q.prompt;
+      body.appendChild(promptEl);
+
+      const row = document.createElement('div');
+      row.className = 'flex gap-2';
+      const inp = document.createElement('input');
+      inp.type = 'text';
+      inp.placeholder = 'Con gõ câu trả lời hoặc bấm 🎤 Nói nhé...';
+      inp.className = 'flex-1 rounded-2xl border-2 border-sky-300 px-3.5 py-2.5 font-bold text-sky-900 text-sm sm:text-base focus:outline-none';
+      const micBtn = document.createElement('button');
+      micBtn.className = 'btn-3d btn-coral rounded-2xl px-3.5 font-black text-sm';
+      micBtn.textContent = '🎤 Nói';
+      micBtn.onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { inp.placeholder = 'Trình duyệt chưa hỗ trợ mic, con gõ chữ nhé!'; return; }
+        const rec = new SR();
+        rec.lang = 'vi-VN';
+        micBtn.textContent = '🔴...';
+        rec.onresult = (e) => {
+          let txt = e.results[0][0].transcript.trim();
+          if (txt) txt = txt.charAt(0).toUpperCase() + txt.slice(1) + (/[.!?]$/.test(txt) ? '' : '.');
+          inp.value = txt; micBtn.textContent = '🎤 Nói';
+        };
+        rec.onerror = () => { micBtn.textContent = '🎤 Nói'; };
+        rec.onend = () => { micBtn.textContent = '🎤 Nói'; };
+        rec.start();
+      };
+      row.append(inp, micBtn);
+      body.appendChild(row);
+
+      const checkBtn = document.createElement('button');
+      checkBtn.className = 'btn-3d btn-emerald rounded-2xl py-2.5 font-black text-sm';
+      checkBtn.textContent = '✓ Nộp câu của con';
+      checkBtn.onclick = () => {
+        if (activeSession.locked) return;
+        const val = inp.value.trim();
+        if (val.length < 3) { inp.classList.add('animate-shake'); setTimeout(() => inp.classList.remove('animate-shake'), 300); return; }
+        activeSession.locked = true;
+        const low = val.toLowerCase();
+        const ok = (q.keywords || []).some(k => low.includes(k.toLowerCase()));
+        handleAnswer(ok, q.explain);
+      };
+      body.appendChild(checkBtn);
+    }
+
     function handleAnswer(isCorrect, explain, customTitle = null) {
       const s = activeSession;
       const q = s.questions[s.qIndex];
@@ -4157,6 +4460,10 @@
       } else if (s.mode === 'exam') {
         const sc10 = Math.round(ratio * 10);
         if (saveData.bestExams[s.examHk] === null || sc10 > saveData.bestExams[s.examHk]) saveData.bestExams[s.examHk] = sc10;
+      } else if (s.mode === 'pdf_exam') {
+        const sc10 = Math.round(ratio * 10);
+        const prev = saveData.bestExams[s.examId];
+        if (typeof prev !== 'number' || sc10 > prev) saveData.bestExams[s.examId] = sc10;
       }
       persistSave();
       SFX.win();
@@ -4173,7 +4480,7 @@
       const replayBtn = document.getElementById('btn-replay-res');
       if (rewardBar) rewardBar.classList.remove('hidden');
       if (replayBtn) replayBtn.classList.remove('hidden');
-      if (s.mode === 'exam') {
+      if (s.mode === 'exam' || s.mode === 'pdf_exam') {
         const sc10 = Math.round(ratio * 10);
         certBox.classList.remove('hidden'); bkBox.classList.remove('hidden'); printBtn.classList.remove('hidden');
         fillCertificateData(s.title, sc10);
@@ -4488,5 +4795,6 @@
     }
     window.addEventListener('load', bootGame);
   </script>
+  <script src="hk1_exams_data.js?v=16" defer></script>
 </body>
 </html>
